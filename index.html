@@ -7,7 +7,7 @@
         body { margin: 0; overflow: hidden; background: #222; font-family: 'Courier New', Courier, monospace; }
         canvas#gameCanvas { 
             display: block; background: #333; margin: 0 auto; border: 4px solid #555;
-            width: 100vw; height: 50vw; image-rendering: pixelated; image-rendering: crisp-edges; 
+            width: 100vw; height: 100vh; height: 100dvh; border: 0; box-sizing: border-box; image-rendering: pixelated; image-rendering: crisp-edges; 
         }
 
         /* --- ОБЩИЕ СТИЛИ СЛОЕВ И ОКОН --- */
@@ -62,11 +62,6 @@
         #menu-box { padding: 30px; width: 600px; text-align: center; margin-bottom: 70px; z-index: 1; }
         #menu-box h1 { margin-top: 0; font-size: 24px; }
         #menu-box p { font-size: 18px; line-height: 1.5; margin-bottom: 15px; }
-        .controls-info {
-            background: #f4f4f4; border: 2px dashed #aaa; padding: 15px;
-            border-radius: 8px; font-size: 16px; margin-bottom: 20px; text-align: left; line-height: 1.6;
-        }
-        .controls-info b { color: #333; }
         #start-btn, #continue-game-btn, #resume-btn, #confirm-continue-btn {
             padding: 15px 40px; font-size: 20px; font-family: inherit; cursor: pointer;
             background: #4caf50; color: white; border: 3px solid #000; font-weight: bold;
@@ -84,7 +79,6 @@
         #menu-box.has-save { margin-bottom: 48px; }
         @media (max-height: 700px) {
             #menu-box.has-save { padding: 18px 24px; margin-bottom: 36px; }
-            #menu-box.has-save .controls-info { padding: 10px 12px; margin-bottom: 14px; font-size: 14px; line-height: 1.45; }
             #menu-box.has-save p { font-size: 16px; margin-bottom: 10px; }
         }
         #pause-restart-btn, #confirm-restart-btn {
@@ -121,7 +115,8 @@
         #ui-layer { display: none; justify-content: center; align-items: center; z-index: 10; }
         #ui-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.45); z-index: 0; }
         #object-inspection { display: none; background: white; color: #000; border: 4px solid #000; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,.5); padding: 14px 18px; margin-bottom: 12px; text-align: center; box-sizing: border-box; }
-        #object-inspection img, #object-inspection canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: 34vh; margin: 0 auto 10px; object-fit: contain; image-rendering: pixelated; border: 2px solid #000; border-radius: 8px; }
+        /* All corridor illustrations share one responsive 2:1 frame, regardless of source resolution. */
+        #object-inspection img, #object-inspection canvas { display: block; width: min(600px, 100%, 68vh); height: auto; aspect-ratio: 2 / 1; box-sizing: border-box; margin: 0 auto 10px; object-fit: contain; image-rendering: pixelated; border: 2px solid #000; border-radius: 8px; }
         #object-inspection p { font-size: 17px; line-height: 1.4; margin: 0; text-align: left; }
         #dialogue-box { width: 840px; max-width: 94vw; position: relative; z-index: 1; box-sizing: border-box; margin-top: 60px; }
         #room-badge {
@@ -502,18 +497,22 @@
 
         /* --- УВЕДОМЛЕНИЯ И ОБУЧЕНИЕ --- */
         #notification-container {
-            position: absolute; top: 20px; right: 20px; 
-            display: flex; flex-direction: column; gap: 10px; z-index: 220; pointer-events: none;
+            position: fixed; top: 20px; right: 20px;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+            z-index: 220; pointer-events: none; max-width: min(460px, 42vw);
         }
         .notification {
-            background: #fff; color: #000;
-            padding: 12px 16px; border: 3px solid #000;
-            border-radius: 8px; font-size: 15px; line-height: 1.4;
-            font-family: inherit; font-weight: bold; box-shadow: 3px 4px 0 rgba(0,0,0,.35);
-            animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 4s forwards;
-            max-width: 360px; text-align: left;
+            background: #252321ed; color: #e7e2d9;
+            padding: 8px 13px; border: 1px solid #777066;
+            border-radius: 5px; font: bold 14px/1.4 'Courier New', monospace;
+            box-sizing: border-box; max-width: 100%; text-align: left;
+            overflow-wrap: anywhere;
+            animation: quietIn .18s ease-out, fadeOut .3s ease-in var(--notice-hold, 6.5s) forwards;
         }
-        .notification .notification-value { color: #333; }
+        .notification .notification-value { color: inherit; }
+        .notification.quest { border-color: #d6b765; color: #f3d37e; background: #393226f5; }
+        .notification .notification-value.positive { color: #99d6a3; }
+        .notification .notification-value.negative { color: #f2a09a; }
         body.unmask-active #notification-container, body.unmask-active #tutorial-container { visibility: hidden; }
         #tutorial-container {
             position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
@@ -565,6 +564,77 @@
         @media (max-width: 600px), (max-height: 480px) {
             #fullscreen-btn { right: 8px; bottom: 8px; padding: 7px 9px; font-size: 12px; }
         }
+        /* Full-viewport world, independent of fixed-size interface. */
+        #mode-select-box { display:none; background:white; color:#111; border:4px solid #000; border-radius:15px; padding:24px; width:560px; max-width:92vw; box-sizing:border-box; margin:auto; z-index:2; box-shadow:0 0 20px #0008; }
+        #mode-select-box h2 { margin:0 0 12px; text-align:center; }
+        #mode-select-box .btn strong { display:block; font-size:18px; margin-bottom:5px; }
+        #mode-select-box .btn small { display:block; line-height:1.35; }
+        #pause-box { max-height:94vh; overflow-y:auto; max-width:94vw; box-sizing:border-box; }
+        #pause-mode-btn, #pause-skip-training { text-align:center; }
+        #pause-skip-training[hidden], #training-visual[hidden], #container-controls-note[hidden] { display:none!important; }
+        #door-interaction-hint { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); z-index:5; max-width:min(620px,52vw); min-width:200px; box-sizing:border-box; padding:9px 16px; background:#fff; color:#000; border:3px solid #000; border-radius:8px; box-shadow:0 2px 6px #0006; font:bold 15px/1.35 'Courier New',monospace; text-align:left; pointer-events:none; }
+        #door-interaction-hint.above-object { bottom:90px; }
+        #door-interaction-hint .door-row + .door-row { border-top:1px solid #aaa; margin-top:5px; padding-top:5px; }
+        #door-interaction-hint .door-goal { background:#fff2b0; border-left:4px solid #d59b00; padding:4px 6px; }
+        #door-interaction-hint .door-goal small { display:block; color:#735300; font-size:12px; }
+        #training-task { position:fixed; z-index:6; top:14px; left:50%; transform:translateX(-50%); background:#fff5cb; color:#111; border:3px solid #000; border-radius:8px; padding:10px 14px; max-width:45vw; text-align:center; font:bold 15px/1.4 'Courier New',monospace; pointer-events:none; }
+        #door-interaction-hint[hidden], #training-task[hidden], #clue-guide[hidden], .guide-note[hidden] { display:none!important; }
+        body.training-stats #top-hud, body.training-stats #stats-hud { outline:3px solid #ffeb3b; box-shadow:0 0 18px #ffeb3b80; }
+        #training-visual { margin:8px 0; text-align:center; }
+        #training-visual svg { display:block; width:100%; max-width:420px; max-height:100px; margin:auto; }
+        /* First clue: follow-up briefing by the same HR character as the opening tutorial. */
+        #clue-guide { position:fixed; inset:0; z-index:120; display:grid; place-items:center; background:rgba(0,0,0,.45); padding:16px; box-sizing:border-box; overflow-y:auto; }
+        #clue-guide-box { width:840px; max-width:100%; margin:auto; padding-top:38px; box-sizing:border-box; color:#000; }
+        #clue-guide-title { width:fit-content; margin:0 auto 10px; text-align:center; background:#fff; border:4px solid #000; border-radius:10px; padding:5px 16px; font-size:16px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; box-shadow:0 0 15px #0006; }
+        .clue-hr-row, .clue-hr-response { background:#fff; color:#000; border:4px solid #000; border-radius:15px; box-shadow:0 0 20px #0008; box-sizing:border-box; }
+        .clue-hr-row { display:flex; align-items:stretch; min-height:136px; position:relative; margin-bottom:24px; }
+        .clue-hr-portrait { flex:0 0 165px; position:relative; border-right:4px solid #000; border-radius:11px 0 0 11px; background:#f4f4f4; box-sizing:border-box; }
+        #clue-hr-avatar { position:absolute; bottom:0; left:0; width:100%; height:auto; max-height:220px; object-fit:contain; object-position:bottom center; image-rendering:pixelated; pointer-events:none; }
+        #clue-hr-name { position:absolute; bottom:-21px; left:-4px; min-width:173px; width:max-content; background:#fff; border:3px solid #000; border-radius:8px; padding:3px 6px; box-sizing:border-box; font-size:14px; font-weight:bold; text-align:center; z-index:2; }
+        #clue-guide-text { flex:1; align-self:center; font:17px/1.45 'Courier New',monospace; padding:14px 20px; margin:0; }
+        .clue-hr-response { padding:16px 20px; }
+        .clue-hr-preview { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+        .clue-hr-image-wrap { width:100px; height:100px; flex:none; display:grid; place-items:center; background:#f4f4f4; border:2px solid #000; border-radius:8px; box-sizing:border-box; }
+        #clue-hr-image { width:100%; height:100%; object-fit:contain; image-rendering:pixelated; }
+        #clue-hr-fallback { font-size:30px; }
+        #clue-hr-image[hidden], #clue-hr-fallback[hidden] { display:none; }
+        .clue-hr-preview p { margin:5px 0; font-size:15px; line-height:1.4; }
+        .clue-hr-preview-label { font-size:12px; color:#555; font-weight:bold; }
+        #clue-hr-skip { margin:0; text-align:center; }
+        #clue-hr-choices[hidden], #clue-hr-instructions[hidden] { display:none!important; }
+        #clue-hr-choices .btn { text-align:left; }
+        #clue-hr-choices .btn:last-child { margin-bottom:0; }
+        @media (max-width:560px) { #clue-guide-box { padding-top:12px; } .clue-hr-portrait { flex-basis:100px; } #clue-hr-name { min-width:108px; font-size:12px; } #clue-guide-text { font-size:14px; padding:10px; } .clue-hr-response { padding:12px; } .clue-hr-image-wrap { width:76px; height:76px; } .clue-hr-preview { gap:10px; } }
+        .guide-note { padding:8px 10px; background:#fff3bd; border:2px solid #b68b00; border-radius:6px; font-size:13px; line-height:1.35; text-align:left; margin:5px 0; }
+        #inventory-zoom-box { box-sizing:border-box; }
+        .guide-note .clue-skip-btn { position:relative; z-index:2; pointer-events:auto; cursor:pointer; }
+        .guide-note button { margin:5px 0 0; padding:5px 7px; font-size:12px; }
+        #inventory-box .guide-clue { outline:3px solid #d79b00; outline-offset:1px; background:#ffed9a; }
+        #minigame-box { max-height:95vh; overflow-y:auto; box-sizing:border-box; }
+        #minigame-intro-panel { padding:12px 14px; }
+        #minigame-rules { line-height:1.36; }
+        .mg-illustration { display:block; width:100%; max-height:126px; margin:8px 0; background:#18232e; border-radius:5px; }
+        .mg-controls { display:grid; grid-template-columns: max-content 1fr; gap:3px 12px; margin:8px 0; font-size:13px; }
+        .mg-controls b { white-space:nowrap; }
+        #container-controls-note { font-size:12px; line-height:1.35; margin:0 0 9px; color:#333; }
+        #unmask-instruction { font-size:13px; color:#222; margin-bottom:6px; position:relative; z-index:15; }
+        @media (max-width:750px) { #door-interaction-hint { max-width:58vw; font-size:12px; } #training-task { font-size:12px; } #minigame-box { padding:12px; } }
+
+        /* Quiet corridor navigation: stable world labels and one context strip. */
+        #office-label-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
+        .office-label { position:absolute; width:max-content; white-space:nowrap; padding:4px 8px; border:1px solid #68635b; border-radius:3px; background:#302e2cf2; color:#d5d0c7; font: bold 12px/1.2 'Courier New',monospace; transform:translateX(-50%); }
+        .office-label.goal { border-color:#d6b765; color:#f3d37e; background:#393226f5; }
+        #door-interaction-hint { bottom:25px; width:max-content; min-width:0; max-width:min(620px,54vw); padding:7px 13px; border:1px solid #777066; border-radius:5px; background:#252321ed; color:#e7e2d9; box-shadow:none; text-align:center; font:bold 14px/1.4 'Courier New',monospace; opacity:0; transition:opacity .18s ease; }
+        #door-interaction-hint.visible { opacity:1; }
+        #door-interaction-hint[hidden] { display:block!important; opacity:0; }
+        #object-interaction-hint { display:none!important; }
+        #tutorial-container { bottom:76px; gap:5px; max-width: min(620px,54vw); width:max-content; }
+        .tutorial-popup { background:#252321ed; color:#e7e2d9; border:1px solid #777066; border-radius:5px; padding:8px 13px; font-size:14px; text-shadow:none; animation:quietIn .18s ease-out, fadeOut .3s ease-in var(--notice-hold, 6.5s) forwards; }
+        .tutorial-popup.quest, #training-task { background:#393226f5; color:#f3d37e; border:1px solid #d6b765; border-radius:5px; font-size:14px; }
+        @keyframes quietIn { from {opacity:0} to {opacity:1} }
+        .npc-exit-bubble.ambient-chat { background:#fffaf0; border-width:2px; font-size:14px; }
+        .npc-exit-bubble.ambient-chat::after { background:#fffaf0; border-width:2px; }
+        @media (max-width:750px) { .office-label {font-size:10px;padding:3px 5px} #door-interaction-hint,.tutorial-popup,#training-task,.notification {font-size:12px} }
     </style>
 </head>
 <body>
@@ -595,18 +665,16 @@
         <div id="menu-box">
             <h1>ИнПроТех: Сделка Века</h1>
             <p>Закрой поставку для секретного НИИ, удержи маржу, сохрани респект коллег и вычисли корпоративного крота!</p>
-            <div class="controls-info">
-                <b>УПРАВЛЕНИЕ:</b><br>
-                ⬅ ➡ или <b>A / D</b> — Ходить по коридору<br>
-                ⬆ ⬇ или <b>W / S</b> — Войти в кабинет / Выбор варианта<br>
-                [ПРОБЕЛ] — Говорить с коллегами / Действие<br>
-                [ENTER] — Подтвердить выбор в диалогах, досье и мини-играх<br>
-                [TAB] — Инвентарь (предметы и улики)<br>
-                [ESC] — Пауза &nbsp;|&nbsp; [M] — Вкл/Выкл звук
-            </div>
-            <button id="continue-game-btn" onclick="continueGame()" hidden>ПРОДОЛЖИТЬ ИГРУ</button>
+                <button id="continue-game-btn" onclick="continueGame()" hidden>ПРОДОЛЖИТЬ ИГРУ</button>
             <div id="save-summary" role="status" hidden></div>
             <button id="start-btn" onclick="startGame()">СТАРТ</button>
+        </div>
+        <div id="mode-select-box">
+            <h2>ВЫБЕРИ РЕЖИМ</h2>
+            <p>Сюжет и сложность одинаковы. Отличаются только подсказки у дверей.</p>
+            <button class="btn" onclick="confirmNewGameMode('employee')"><strong>СОТРУДНИК ИНПРОТЕХ</strong><small>Знаю офис. Ориентируюсь самостоятельно.</small></button>
+            <button class="btn" onclick="confirmNewGameMode('rookie')"><strong>САЛАГА</strong><small>Первый день. Показывайте названия отделов и текущую цель у дверей.</small></button>
+            <button class="btn" onclick="cancelModeSelection()">← Назад [ESC]</button>
         </div>
         <div id="menu-footer">Produced by Belov with artificial intelligence support</div>
     </div>
@@ -645,6 +713,8 @@
                     <button id="pause-mute-btn" class="pause-sub-btn" onclick="SoundManager.toggleMute()">🔊 Звук: ВКЛ [M]</button>
                 </div>
                 <button id="resume-btn" onclick="togglePause()">Вернуться в игру (ESC)</button>
+                <button id="pause-mode-btn" class="btn" onclick="toggleGameMode()">Режим: Сотрудник ИнПроТех</button>
+                <button id="pause-skip-training" class="btn" onclick="skipTrainingFromPause()" hidden>Пропустить инструктаж</button>
                 <button id="pause-restart-btn" onclick="openRestartConfirm()">Играть заново</button>
             </div>
 
@@ -669,6 +739,7 @@
             <div id="dossier-current-task" aria-live="polite"></div>
             <h3>Предметы (<span id="items-count">0</span>/10)</h3>
             <div class="slots-grid" id="items-grid"></div>
+            <div id="clue-guide-dossier" class="guide-note" hidden><span></span><button type="button" class="btn clue-skip-btn">Пропустить обучение [ESC]</button></div>
             <h3>Улики (<span id="clues-count">0</span>/10)</h3>
             <div class="slots-grid" id="clues-grid"></div>
             <div id="inventory-detail">
@@ -697,6 +768,7 @@
                 <div id="zoom-source">Источник</div>
                 <div id="zoom-status-badge">Статус</div>
                 <div id="zoom-desc">Подробное описание предмета или улики...</div>
+                <div id="clue-guide-zoom" class="guide-note" hidden><b>Саша (HR):</b> Посмотри, на кого может указывать улика. Выбери свою версию мышью или стрелками и ENTER. Если пока не уверен, отметь «Недостаточно информации». К этой версии всегда можно вернуться.<button type="button" class="btn clue-skip-btn">Пропустить обучение [ESC]</button></div>
                 <div id="clue-hypotheses" style="display:none">
                     <strong>На кого указывает эта улика?</strong>
                     <div id="hypothesis-note">Это только твоя версия. Выбор можно изменить.</div>
@@ -734,6 +806,7 @@
                 <div id="minigame-result-title">ИТОГ</div>
                 <div id="minigame-result-text">Результат мини-игры...</div>
             </div>
+            <div id="container-controls-note" hidden>1–9 — выбрать · WASD / стрелки — переместить · SHIFT — повернуть<br>ENTER / ПРОБЕЛ — уложить · X — вернуть · Y (Н) — завершить</div>
             <div id="minigame-status">Готовься!</div>
             <button id="minigame-action-btn" onclick="handleMinigameMainButton()">▶ СТАРТ [ПРОБЕЛ / ENTER]</button>
         </div>
@@ -751,6 +824,7 @@
                 <div id="unmask-bar-fill"></div>
                 <div id="unmask-bar-label">СНЯТЬ МАСКУ: 0% (0 / 9)</div>
             </div>
+            <div id="unmask-instruction">Быстро нажимай, пока шкала не заполнится. Если остановиться, маска сползёт обратно.</div>
             <button id="unmask-action-btn" onclick="handleUnmaskButton()">🖐️ ТЯНУТЬ МАСКУ! [ЖМИ ПРОБЕЛ / ENTER / ПКМ]</button>
         </div>
     </div>
@@ -800,6 +874,7 @@
             </div>
             <div id="player-response-box">
                 <div id="response-prompt">Ваш ответ:</div>
+                <div id="training-visual" hidden></div>
                 <div id="answers-container"></div>
                 <button id="exit-btn" class="btn" onclick="closeDialogue()">← Назад в коридор</button>
             </div>
@@ -809,6 +884,30 @@
     <canvas id="gameCanvas"></canvas>
     <div id="npc-speech-layer" aria-hidden="true"></div>
     <div id="object-interaction-hint" hidden></div>
+    <div id="office-label-layer" hidden></div>
+    <div id="door-interaction-hint" hidden></div>
+    <div id="training-task" hidden></div>
+    <div id="clue-guide" hidden><div id="clue-guide-box" role="dialog" aria-modal="true" aria-labelledby="clue-guide-title" aria-describedby="clue-guide-text">
+        <h2 id="clue-guide-title">Инструктаж: первая улика</h2>
+        <div class="clue-hr-row">
+            <div class="clue-hr-portrait"><img id="clue-hr-avatar" alt="Саша из HR"><div id="clue-hr-name">Саша</div></div>
+            <p id="clue-guide-text">О! Ты нашёл улику! А знаешь, что с ней делать? Давай покажу?</p>
+        </div>
+        <div class="clue-hr-response">
+            <div id="clue-hr-choices">
+                <div id="clue-hr-prompt" class="clue-hr-preview-label">ИНСТРУКТАЖ</div>
+                <button type="button" id="clue-hr-start" class="btn selected">Пройти обучение</button>
+                <button type="button" id="clue-hr-decline" class="btn clue-skip-btn">Пропустить обучение</button>
+            </div>
+            <div id="clue-hr-instructions" hidden>
+                <div class="clue-hr-preview">
+                    <div class="clue-hr-image-wrap"><img id="clue-hr-image" alt="Найденная улика" hidden><span id="clue-hr-fallback" aria-hidden="true">🔍</span></div>
+                    <div><div class="clue-hr-preview-label">ИНСТРУКТАЖ</div><p>Нажми <b>TAB</b>, чтобы открыть досье и изучить найденную улику.</p></div>
+                </div>
+                <button type="button" id="clue-hr-skip" class="btn clue-skip-btn">Пропустить обучение [ESC]</button>
+            </div>
+        </div>
+    </div></div>
     <div id="boris-escape-fade" aria-hidden="true"></div>
 
 
@@ -1280,7 +1379,10 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
     canvas.height = 400;
     const BG_WIDTH = 1000;
     const BG_HEIGHT = 357;
-    const ZOOM = 2.2;
+    // 5% less visible height than the original 400 / 2.2 viewport, not a crop of the unused brick texture.
+    const BASE_ZOOM = 2.2 / 0.95;
+    let ZOOM = BASE_ZOOM;
+    const WORLD_CAMERA_Y = 154.5;
 
     const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" width="150" height="145" viewBox="0 0 30 29" shape-rendering="crispEdges">
@@ -1365,6 +1467,13 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
 
     let storyState = getInitialStoryState();
     let tutorialCompleted = false;
+    let gameMode = 'employee';
+    let modeSelectedIndex = 0;
+    let trainingStep = 'greeting';
+    const TRAINING_STEPS = new Set(['greeting','walk','interact','talk','ilya','ilyaReply','stats','doors','enter','skip','done']);
+    let clueGuideStep = 'none';
+    let clueGuideChoiceIndex = 0;
+    let firstGuideClue = null;
 
     const player = {
         x: 255, y: 162, 
@@ -1389,10 +1498,10 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
 
     const INITIAL_NPC_CONFIGS = [
         { id: 'n1',    x: 150, y: 152, w: 14, h: 24, speed: 0.5,  facing: 1,  frame: 0, frameWidth: 14, totalFrames: 4, animSpeed: 14, img: npc1Image,  type: 1 },
-        { id: 'n2',    x: 350, y: 150, w: 14, h: 24, speed: 0.7,  facing: -1, frame: 1, frameWidth: 14, totalFrames: 5, animSpeed: 10, img: npc2Image,  type: 2 },
+        { id: 'n2',    x: 350, y: 132, w: 14, h: 24, speed: 0.7,  facing: -1, frame: 0, frameWidth: 14, totalFrames: 5, animSpeed: 10, img: npc2Image,  type: 2 },
         { id: 'boris', x: 520, y: 179, w: 14, h: 24, speed: 0.55, facing: -1, frame: 0, frameWidth: 14, totalFrames: 4, animSpeed: 13, img: borisImage, type: 5 },
-        { id: 'n3',    x: 650, y: 146, w: 14, h: 24, speed: 0.6,  facing: -1, frame: 0, frameWidth: 14, totalFrames: 4, animSpeed: 12, img: npc3Image,  type: 3 },
-        { id: 'spy',   x: 850, y: 145, w: 16, h: 24, speed: 0.8,  facing: 1,  frame: 0, frameWidth: 16, totalFrames: 4, animSpeed: 10, img: spyImage,   type: 4 }
+        { id: 'n3',    x: 650, y: 176, w: 14, h: 24, speed: 0.6,  facing: -1, frame: 0, frameWidth: 14, totalFrames: 4, animSpeed: 12, img: npc3Image,  type: 3 },
+        { id: 'spy',   x: 850, y: 173, w: 16, h: 24, speed: 0.8,  facing: 1,  frame: 0, frameWidth: 16, totalFrames: 4, animSpeed: 10, img: spyImage,   type: 4 }
     ];
 
     const npcs = INITIAL_NPC_CONFIGS.map(cfg => ({
@@ -1543,7 +1652,7 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
             clueAssignments: sanitizeClueAssignments(clueAssignments),
             visitedRespect: { ...visitedRespect },
             triggeredSideActions: { ...triggeredSideActions },
-            tutorialCompleted,
+            tutorialCompleted, gameMode, trainingStep, clueGuideStep, firstGuideClue,
             tutorialFlags: { topDoor: tutTopDoor, bottomDoor: tutBotDoor, npc: tutNpc, dialogue: tutDialogue }
         };
         if (!validateGameSave(payload)) return false;
@@ -1621,6 +1730,11 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
             if (npc) { npc.state = 'escaped'; npc.exitSpeech = null; }
         }
         tutorialCompleted = save.tutorialCompleted;
+        gameMode = save.gameMode === 'rookie' ? 'rookie' : 'employee';
+        trainingStep = tutorialCompleted ? 'done' : (TRAINING_STEPS.has(save.trainingStep) && save.trainingStep !== 'done' ? save.trainingStep : 'greeting');
+        firstGuideClue = PLAYER_INVENTORY.clues.includes(save.firstGuideClue) ? save.firstGuideClue : (PLAYER_INVENTORY.clues[0] || null);
+        clueGuideStep = save.clueGuideStep === 'done' || (!save.clueGuideStep && Object.keys(clueAssignments).length) ? 'done' : firstGuideClue ? (['briefing','open','choose'].includes(save.clueGuideStep) ? 'briefing' : 'pending') : 'none';
+        updateModeUI();
         tutTopDoor = save.tutorialFlags.topDoor === true;
         tutBotDoor = save.tutorialFlags.bottomDoor === true;
         tutNpc = save.tutorialFlags.npc === true;
@@ -1636,6 +1750,14 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
         SoundManager.playBGM(getDefaultWorldBGM(), true, 'bgm_office');
         cameraX = clampWorldCamera(player.x);
         player.y = getCorridorY(player.x, 'player');
+        // NPC positions are not saved. Align their starting feet with the corridor before the first draw.
+        npcs.forEach(npc => {
+            if (npc.state === 'walk' || npc.state === 'idle') {
+                npc.y = getCorridorY(npc.x, npc.type);
+                npc.frame = 0;
+                npc.animTimer = 0;
+            }
+        });
         previousGameState = 'world';
         gameState = 'world';
         document.getElementById('splash-layer').style.display = 'none';
@@ -1657,7 +1779,7 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
         restoreGameSave(save);
         activateGameWorld();
         if (!tutorialCompleted) {
-            beginHrTutorial();
+            resumeTraining();
             return;
         }
         if (storyState.pendingCall && storyState.interactionsUntilCall === 0) {
@@ -1687,9 +1809,19 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
             if (!e.repeat) dismissSplash();
             return;
         }
+        if (gameState === 'mode_select') { handleModeSelectionKey(e.code, e.repeat); return; }
+        if (gameState === 'world' && clueGuideVisible()) {
+            handleClueGuideKey(e.code, e.repeat);
+            return;
+        }
 
 else if (gameState === 'end') {
             handleEndScreenKey(e.code, e.repeat);
+            return;
+        }
+
+        if (gameState === 'inventory' && clueGuideInProgress() && e.code === 'Escape' && !e.repeat) {
+            finishClueGuide();
             return;
         }
 
@@ -1783,6 +1915,7 @@ else if (gameState === 'end') {
         if (!clue) return;
         if (!PLAYER_INVENTORY.clues.includes(clueId)) {
             PLAYER_INVENTORY.clues.push(clueId);
+            if (clueGuideStep === 'none') { firstGuideClue = clueId; clueGuideStep = 'pending'; }
             SoundManager.playSFX('clue_found');
             showNotify(`🔍 Улика №${clue.num}: ${clue.name}`, "#ff9800");
             renderInventoryUI();
@@ -1956,6 +2089,32 @@ else if (gameState === 'end') {
         if (bgEl.complete) bgEl.style.visibility = 'visible';
     }
 
+    // Resolve omitted character portraits from the current dialogue or the existing cast.
+    // Explicit portraits take precedence (including telephone and unmasked versions).
+    const portraitCandidates = new Map();
+    function registerDialoguePortraits(node) {
+        if (!node || typeof node !== 'object') return;
+        for (const [speakerKey, avatarKey] of [['speaker','avatar'], ['reactionSpeaker','reactionAvatar'], ['resultSpeaker','resultAvatar']]) {
+            const name = node[speakerKey], src = node[avatarKey];
+            if (typeof name !== 'string' || typeof src !== 'string' || !src || src === 'pers/telefon.png') continue;
+            if (!portraitCandidates.has(name)) portraitCandidates.set(name, new Set());
+            portraitCandidates.get(name).add(src);
+        }
+        for (const value of Object.values(node)) registerDialoguePortraits(value);
+    }
+    for (const db of [SIDE_DIALOGUES, ROOMS_DATABASE, STORY_DIALOGUES, CORRIDOR_NPC_DIALOGUES, PRACTICAL_TUTORIAL, CORRIDOR_CLUE_9_EVENT]) registerDialoguePortraits(db);
+    function resolveDialoguePortrait(name, dataObj, fallbackObj) {
+        const nonSpeaking = ['Мысли', 'Повествование', '-', 'Серверная'];
+        if (nonSpeaking.includes(name)) return null;
+        if (dataObj && typeof dataObj.avatar === 'string' && dataObj.avatar) return dataObj.avatar;
+        // Never borrow a portrait from a different speaker, especially namesakes.
+        const fallbackName = fallbackObj && (fallbackObj.speaker ?? fallbackObj.name);
+        if (fallbackName === name && typeof fallbackObj.avatar === 'string' && fallbackObj.avatar) return fallbackObj.avatar;
+        const candidates = portraitCandidates.get(name);
+        if (candidates && candidates.size === 1) return candidates.values().next().value;
+        return DEFAULT_AVATAR_SVG;
+    }
+
     function setSpeakerUI(dataObj, fallbackObj = null) {
         const npcRow = document.getElementById('npc-dialogue-row');
         document.getElementById('object-inspection').style.display = 'none';
@@ -1971,19 +2130,13 @@ else if (gameState === 'end') {
             (fallbackObj && fallbackObj.name) ??
             "Сотрудник";
 
-        let avatarSrc = (dataObj && dataObj.avatar !== undefined)
-            ? dataObj.avatar
-            : (fallbackObj && fallbackObj.avatar !== undefined ? fallbackObj.avatar : "");
-
-        if (speakerName === "Саша" && avatarSrc === "") {
-            avatarSrc = "pers/ovcharenko.png";
-        }
+        let avatarSrc = resolveDialoguePortrait(speakerName, dataObj, fallbackObj);
         if (storyState.borisUnmasked && (speakerName === "Борис" || speakerName === "Стюф")) {
             speakerName = "Стюф";
             avatarSrc = "pers/avatar_boris_old.png";
         }
 
-        const withoutAvatar = avatarSrc === null || (!avatarSrc && ['Мысли', 'Повествование'].includes(speakerName));
+        const withoutAvatar = avatarSrc === null;
         document.getElementById('avatar-window').style.display = withoutAvatar ? 'none' : '';
         namePlate.innerText = withoutAvatar ? '' : speakerName;
 
@@ -1993,7 +2146,7 @@ else if (gameState === 'end') {
         } else {
             const targetSrc = avatarSrc || DEFAULT_AVATAR_SVG;
             avatarEl.style.display = 'block';
-            if (avatarEl.getAttribute('src') === targetSrc && avatarEl.complete) {
+            if (avatarEl.getAttribute('src') === targetSrc && avatarEl.complete && avatarEl.naturalWidth > 0) {
                 avatarEl.style.visibility = 'visible';
                 return;
             }
@@ -2005,7 +2158,7 @@ else if (gameState === 'end') {
                 this.style.visibility = 'visible';
             };
             avatarEl.src = targetSrc;
-            if (avatarEl.complete) avatarEl.style.visibility = 'visible';
+            if (avatarEl.complete && avatarEl.naturalWidth > 0) avatarEl.style.visibility = 'visible';
         }
     }
 
@@ -2040,6 +2193,7 @@ else if (gameState === 'end') {
             const { save } = readGameSave();
             if (!save) return false;
             save.clueAssignments = sanitizeClueAssignments(clueAssignments);
+            if (save.inventory.clues.includes(firstGuideClue)) { save.clueGuideStep = clueGuideStep; save.firstGuideClue = firstGuideClue; }
             localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(save));
             lastSavedPayload = null;
             return true;
@@ -2120,7 +2274,9 @@ else if (gameState === 'end') {
     function assignClue(clueId, id) {
         if (!PLAYER_INVENTORY.clues.includes(clueId) || (id !== null && !Object.hasOwn(SUSPECTS_DATABASE,id))) return;
         clueAssignments[clueId] = id;
+        if (clueId === firstGuideClue && clueGuideActive()) clueGuideStep = 'done';
         renderInventoryUI();
+        updateClueGuideUI();
         persistDossierNotes();
         updateHUD();
         SoundManager.playSFX('ui_select',0.7);
@@ -2234,12 +2390,14 @@ else if (gameState === 'end') {
     }
 
     function toggleInventory() {
-        if (['splash', 'menu', 'end', 'pause', 'minigame', 'call_alert', 'unmask_qte', 'outgoing_call', 'cutscene_boris_escape'].includes(gameState)) return;
+        if (['splash', 'menu', 'mode_select', 'end', 'pause', 'minigame', 'call_alert', 'unmask_qte', 'outgoing_call', 'cutscene_boris_escape'].includes(gameState) || !tutorialCompleted) return;
         const invLayer = document.getElementById('inventory-layer');
         if (gameState !== 'inventory') {
             previousGameState = gameState; 
             gameState = 'inventory';
-            invSelectedIndex = 0;
+            invSelectedIndex = clueGuideInProgress() ? 10 + PLAYER_INVENTORY.clues.indexOf(firstGuideClue) : 0;
+            if (clueGuideInProgress()) clueGuideStep = 'open';
+            clearPressedKeys();
             invSelectedSuspectId = null;
             invZoomOpen = false;
             document.getElementById('inventory-zoom-overlay').style.display = 'none';
@@ -2256,6 +2414,7 @@ else if (gameState === 'end') {
             SoundManager.playSFX('ui_cancel');
             if (gameState === 'dialogue' && finaleChoiceRefresh) finaleChoiceRefresh();
         }
+        updateClueGuideUI();
     }
 
     function getSuspectCards() {
@@ -2398,6 +2557,7 @@ else if (gameState === 'end') {
         SoundManager.playSFX('ui_select');
         invZoomOpen = true;
         zoomClueId = isClue ? dataObj.id : null;
+        if (zoomClueId === firstGuideClue && clueGuideInProgress()) clueGuideStep = 'choose';
         hypothesisIndex = 0;
         showAllSuspects = false;
         document.getElementById('inventory-zoom-box').classList.toggle('clue-mode', isClue);
@@ -2446,6 +2606,7 @@ else if (gameState === 'end') {
 
         document.getElementById('zoom-desc').innerText = dataObj.desc;
         document.getElementById('inventory-zoom-overlay').style.display = 'flex';
+        updateClueGuideUI();
     }
 
     function closeInventoryZoom(playCancel = true) {
@@ -2454,6 +2615,7 @@ else if (gameState === 'end') {
         invZoomOpen = false;
         zoomClueId = null;
         document.getElementById('inventory-zoom-overlay').style.display = 'none';
+        updateClueGuideUI();
     }
 
     function renderSlotContent(slot, dataObj, fallbackEmoji, labelText, slotIndex) {
@@ -2511,6 +2673,7 @@ else if (gameState === 'end') {
             if (clueId && CLUES_DATABASE[clueId]) {
                 const cl = CLUES_DATABASE[clueId];
                 renderSlotContent(slot, cl, '🔍', `#${cl.num} ${cl.name}`, 10 + i);
+                if (clueGuideInProgress() && clueId === firstGuideClue) slot.classList.add('guide-clue');
                 const mark = document.createElement('span'); mark.className = 'clue-note';
                 mark.textContent = !Object.hasOwn(clueAssignments,clueId) ? '!' : clueAssignments[clueId] === null ? '?' : '✓';
                 mark.title = !Object.hasOwn(clueAssignments,clueId) ? 'Не изучена' : clueAssignments[clueId] === null ? 'Недостаточно информации' : 'Гипотеза записана';
@@ -2528,6 +2691,7 @@ else if (gameState === 'end') {
                 selectInventorySlot(invSelectedIndex, false);
             }
         }
+        updateClueGuideUI();
     }
 
     // ========================================================================
@@ -2538,7 +2702,7 @@ else if (gameState === 'end') {
     let pauseConfirmIndex = 0;
 
     function togglePause() {
-        if (['splash', 'menu', 'end', 'minigame', 'call_alert', 'unmask_qte', 'outgoing_call', 'cutscene_boris_escape'].includes(gameState)) return;
+        if (['splash', 'menu', 'mode_select', 'end', 'minigame', 'call_alert', 'unmask_qte', 'outgoing_call', 'cutscene_boris_escape'].includes(gameState)) return;
         const pauseLayer = document.getElementById('pause-layer');
         SoundManager.playSFX('ui_pause');
         if (gameState !== 'pause') {
@@ -2549,6 +2713,7 @@ else if (gameState === 'end') {
             document.getElementById('pause-main-content').style.display = 'block';
             document.getElementById('pause-confirm-content').style.display = 'none';
             pauseSelectedIndex = 3;
+            updateModeUI();
             updateAudioButtonsUI();
             highlightPauseOption();
             pauseLayer.style.display = 'flex';
@@ -2591,6 +2756,8 @@ else if (gameState === 'end') {
             { el: volRows[1], type: 'sfx_slider' },
             { el: document.getElementById('pause-mute-btn'), type: 'button' },
             { el: document.getElementById('resume-btn'), type: 'button' },
+            { el: document.getElementById('pause-mode-btn'), type: 'button' },
+            ...(!tutorialCompleted ? [{ el: document.getElementById('pause-skip-training'), type: 'button' }] : []),
             { el: document.getElementById('pause-restart-btn'), type: 'button' }
         ];
     }
@@ -2680,6 +2847,7 @@ else if (gameState === 'end') {
         SoundManager.stopBGM();
         SoundManager.playSFX('ui_select');
 
+        stopAmbientChat(); ambientCooldown=12000; lastAmbientIndex=-1; contextStillMs=0;
         lives = 3;
         dealProgress = 0;
         respectProgress = 50;
@@ -2705,6 +2873,10 @@ else if (gameState === 'end') {
         finaleChoiceRefresh = null;
         zoomClueId = null;
         tutorialCompleted = false;
+        gameMode = 'employee'; trainingStep = 'greeting'; clueGuideStep = 'none'; firstGuideClue = null;
+        document.body.classList.remove('training-stats');
+        document.getElementById('training-visual').hidden = true;
+        updateModeUI(); updateClueGuideUI();
 
         if (typeof PLAYER_INVENTORY !== 'undefined') {
             PLAYER_INVENTORY.items.length = 0;
@@ -2755,72 +2927,206 @@ else if (gameState === 'end') {
     // ========================================================================
     // ВВОДНЫЙ ИНСТРУКТАЖ ОТ САШИ (HR) И СТАРТ ИГРЫ
     // ========================================================================
-    const FALLBACK_HR_TUTORIAL = {
-        steps: [
-            {
-                speaker: "Саша", avatar: "pers/kulikova.png",
-                q: "Привет! Добро пожаловать в офис «ИнПроТех»! Я Саша из отдела HR. Сегодня тебе предстоит закрыть сделку века! Провести короткий инструктаж, как тут всё устроено?",
-                a: [
-                    { text: "Давай! Расскажи, как управлять и куда нажимать.", correct: true },
-                    { text: "Пропустить инструктаж — я уже всё знаю!", correct: true, reactionImmediate: "Отлично! Тогда сразу к делу: твоя первая цель — директор по развитию в дирекции продаж и развития. Удачи со сделкой!" }
-                ]
-            },
-            {
-                speaker: "Саша", avatar: "pers/kulikova.png",
-                q: "Для передвижения по коридору используй стрелки ← и →. Когда коридор меняет высоту, персонаж автоматически поднимается или спускается. Дополнительно нажимать ничего не нужно.",
-                a: [{ text: "А как войти в кабинет?", correct: true }]
-            },
-            {
-                speaker: "Саша", avatar: "pers/kulikova.png",
-                q: "Чтобы войти в кабинет, подойди к двери. Нажми ↑ для входа в верхний кабинет или ↓ — в нижний. Также можно использовать клавиши WASD.",
-                a: [{ text: "Понятно! А как общаться с коллегами в коридоре и кабинетах?", correct: true }]
-            },
-            {
-                speaker: "Саша", avatar: "pers/kulikova.png",
-                q: "В коридоре подходи к коллегам, кулеру или стендам и жми [ПРОБЕЛ]. А в диалогах выбирай нужный ответ клавишами ⬆ ⬇ (или W / S) и подтверждай выбор клавишей [ENTER]!",
-                a: [{ text: "А что означают сердечки и три шкалы слева на экране?", correct: true }]
-            },
-            {
-                speaker: "Саша", avatar: "pers/kulikova.png",
-                q: "Сверху твои Жизни (❤️) — за грубые ошибки в диалогах жизнь сгорает, а без жизней тебя уволят! Снизу три шкалы: прогресс Сделки, Респект коллег и Маржинальность проекта.",
-                a: [{ text: "А как пользоваться досье?", correct: true }]
-            },
-            {
-                speaker: "Саша", avatar: "pers/kulikova.png",
-                q: "Нажми [TAB], чтобы открыть досье: слева предметы и улики, справа подозреваемые. Открой улику [ENTER] и отметь, на кого она указывает. Гипотезы можно менять в любой момент!",
-                a: [{ text: "Есть что-то ещё, что нужно знать?", correct: true }]
-            },
-            {
-                speaker: "Саша", avatar: "pers/kulikova.png",
-                q: "В процессе работы тебе предстоит столкнуться с необычными задачами — мини-играми. У каждой свои правила, управление и последствия для сделки. Перед началом внимательно читай инструкцию!",
-                a: [{ text: "Понятно! Буду внимательнее.", correct: true }]
-            }
-        ],
-        reactionSpeaker: "Саша", reactionAvatar: "pers/kulikova.png",
-        reaction: "Твоя текущая сюжетная задача всегда висит в левом нижнем углу («Цель»). Сейчас тебя срочно ждёт Димитрий в дирекции продаж и развития. Вперёд к сделке века!"
-    };
-
-    function beginHrTutorial() {
-        const tutorialData = STORY_DIALOGUES.stage_0_tutorial || FALLBACK_HR_TUTORIAL;
-        const tutorialRoomObj = { name: "Вводный инструктаж", img: null };
-        startStoryDialogue(tutorialData, tutorialRoomObj, null, () => {
-            tutorialCompleted = true;
-            showTutorial("Начни с дирекции продаж и развития (в центре коридора)!");
-        });
+    function clearPressedKeys() { for (const key of Object.keys(keys)) keys[key] = false; }
+    function updateModeUI() {
+        document.getElementById('pause-mode-btn').textContent = 'Режим: ' + (gameMode === 'rookie' ? 'Салага' : 'Сотрудник ИнПроТех') + ' (сменить)';
+        document.getElementById('pause-skip-training').hidden = tutorialCompleted;
     }
-
+    function toggleGameMode() {
+        if (gameState !== 'pause' || pauseConfirmOpen) return;
+        gameMode = gameMode === 'rookie' ? 'employee' : 'rookie';
+        updateModeUI(); SoundManager.playSFX('ui_select');
+        // A mode change is safe even if a dialogue is paused: update only metadata.
+        if (!saveGameCheckpoint()) {
+            try { const {save} = readGameSave(); if (save) { save.gameMode = gameMode; localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(save)); lastSavedPayload = null; } } catch (e) { showNotify('Не удалось сохранить режим.', '#ff9800'); }
+        }
+    }
+    function modeButtons() { return Array.from(document.querySelectorAll('#mode-select-box .btn')); }
+    function highlightModeSelection() { modeButtons().forEach((b,i)=>b.classList.toggle('selected',i===modeSelectedIndex)); }
+    function handleModeSelectionKey(code, repeat) {
+        if (repeat) return;
+        if (code === 'KeyM') { SoundManager.toggleMute(); return; }
+        if (code === 'Escape') cancelModeSelection();
+        else if (['ArrowUp','KeyW','ArrowLeft','KeyA','ArrowDown','KeyS','ArrowRight','KeyD'].includes(code)) {
+            const delta = ['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(code) ? -1 : 1;
+            modeSelectedIndex = (modeSelectedIndex + delta + modeButtons().length) % modeButtons().length;
+            highlightModeSelection(); SoundManager.playSFX('ui_move',.7);
+        } else if (['Enter','NumpadEnter','Space'].includes(code)) modeButtons()[modeSelectedIndex]?.click();
+    }
+    function cancelModeSelection() {
+        if (gameState !== 'mode_select') return;
+        gameState = 'menu'; clearPressedKeys();
+        document.getElementById('mode-select-box').style.display = 'none';
+        document.getElementById('menu-box').style.display = 'block';
+        updateSaveMenu();
+    }
     function startGame() {
         if (gameState !== 'menu') return;
-        if (!hasGameData()) {
-            alert("ОШИБКА: Игра не видит сценарий в data.js!");
-            return;
-        }
+        if (!hasGameData()) { alert('ОШИБКА: Игра не видит сценарий в data.js!'); return; }
         if (readGameSave().save && !window.confirm('Начать новую игру? Текущее сохранение будет удалено.')) return;
-        clearGameSave();
-        activateGameWorld();
-        saveGameCheckpoint();
-        beginHrTutorial();
+        gameState = 'mode_select'; clearPressedKeys(); modeSelectedIndex = 0;
+        document.getElementById('menu-box').style.display = 'none';
+        document.getElementById('mode-select-box').style.display = 'block'; highlightModeSelection();
     }
+    function confirmNewGameMode(mode) {
+        if (gameState !== 'mode_select') return;
+        gameMode = mode === 'rookie' ? 'rookie' : 'employee';
+        document.getElementById('mode-select-box').style.display = 'none';
+        document.getElementById('menu-box').style.display = 'block';
+        clearGameSave(); updateModeUI(); activateGameWorld(); saveGameCheckpoint(); beginHrTutorial();
+    }
+    const TRAINING_VISUALS = {
+        walk: '<svg viewBox="0 0 320 66" role="img" aria-label="A, D или стрелки влево и вправо"><g fill="#eee" stroke="#222" stroke-width="2"><rect x="32" y="6" width="48" height="42" rx="5"/><rect x="86" y="6" width="48" height="42" rx="5"/><rect x="186" y="6" width="48" height="42" rx="5"/><rect x="240" y="6" width="48" height="42" rx="5"/></g><g font-size="21" text-anchor="middle" font-weight="bold"><text x="56" y="33">A</text><text x="110" y="33">D</text><text x="210" y="33">←</text><text x="264" y="33">→</text><text x="160" y="32" font-size="13">ИЛИ</text></g></svg>',
+        interact: '<svg viewBox="0 0 320 54" role="img" aria-label="Пробел"><rect x="45" y="4" width="230" height="42" rx="5" fill="#eee" stroke="#222" stroke-width="2"/><text x="160" y="31" text-anchor="middle" font-size="20" font-weight="bold">ПРОБЕЛ</text></svg>',
+        doors: '<svg viewBox="0 0 320 82" role="img" aria-label="Верхняя дверь W, нижняя дверь S"><rect width="320" height="82" rx="4" fill="#e2d9c7"/><g fill="#8e7656" stroke="#40392d" stroke-width="2"><rect x="140" y="1" width="40" height="20"/><rect x="140" y="61" width="40" height="20"/></g><rect x="154" y="32" width="12" height="18" fill="#4175a0"/><g stroke="#326c3a" stroke-width="2.5" fill="none"><path d="M160 31V22l-5 5m5-5 5 5"/><path d="M160 51v9l-5-5m5 5 5-5"/></g><g font-size="15" font-weight="bold"><text x="190" y="17">↑ / W</text><text x="190" y="76">↓ / S</text></g></svg>'
+    };
+    function trainingNpc() { return npcs.find(n=>n.id==='n2'); }
+    function holdTrainingNpc() {
+        const npc = trainingNpc();
+        if (!npc) return;
+        // Existing Ilya sprite, immediately to the right of reception, outside the doorway.
+        Object.assign(npc,{x:333,y:getCorridorY(333,npc.type),state:'training',frame:0,facing:-1,animTimer:0,exitSpeech:null});
+    }
+    function releaseTrainingNpc() {
+        const npc=trainingNpc(); if(npc?.state==='training') Object.assign(npc,{state:'walk',doorCooldown:180,waitTimer:0});
+    }
+    function showTrainingDialogue(step, choices, visual='') {
+        const line = PRACTICAL_TUTORIAL[step];
+        trainingStep = step; gameState = 'dialogue'; selectedOptionIndex = 0; clearPressedKeys();
+        setRoomBackground(''); setSpeakerUI(line);
+        document.getElementById('ui-layer').style.display='flex';
+        document.getElementById('room-name').textContent='Вводный инструктаж';
+        document.getElementById('question-text').textContent=line.q;
+        document.getElementById('exit-btn').style.display='none';
+        document.getElementById('response-prompt').textContent='ИНСТРУКТАЖ';
+        const v=document.getElementById('training-visual'); v.innerHTML=visual; v.hidden=!visual;
+        const c=document.getElementById('answers-container'); c.innerHTML='';
+        document.body.classList.toggle('training-stats',step==='stats');
+        for (const [label,action] of choices) makeSideButton(c,label,action);
+        highlightSelected(); saveGameCheckpoint(true);
+    }
+    function trainingWorld(step) {
+        trainingStep=step; gameState='world'; clearPressedKeys();
+        document.getElementById('ui-layer').style.display='none';
+        document.getElementById('training-visual').hidden=true;
+        document.body.classList.remove('training-stats');
+        setRoomBackground(''); saveGameCheckpoint();
+    }
+    function finishTraining(showHint=true) {
+        tutorialCompleted=true; trainingStep='done'; releaseTrainingNpc();
+        trainingWorld('done'); updateModeUI();
+        if(showHint) showTutorial('Текущая цель: директор по развитию в дирекции продаж и развития.', true);
+    }
+    function skipTrainingFromPause() {
+        if(gameState!=='pause'||tutorialCompleted) return;
+        document.getElementById('pause-layer').style.display='none'; previousGameState='world'; finishTraining();
+    }
+    function beginHrTutorial() { holdTrainingNpc(); showTrainingDialogue('greeting',[[PRACTICAL_TUTORIAL.greeting.a[0],()=>resumeTraining('walk')],[PRACTICAL_TUTORIAL.greeting.a[1],()=>resumeTraining('skip')]]); }
+    function resumeTraining(step=trainingStep) {
+        if(tutorialCompleted) return;
+        if(['walk','interact','talk','ilya','ilyaReply'].includes(step)) holdTrainingNpc();
+        switch(step) {
+            case 'walk': showTrainingDialogue('walk',[['Пойти к Илье',()=>trainingWorld('walk')]],TRAINING_VISUALS.walk); break;
+            case 'interact': showTrainingDialogue('interact',[['Поговорить с Ильёй',()=>trainingWorld('talk')]],TRAINING_VISUALS.interact); break;
+            case 'talk': trainingWorld('talk'); break;
+            case 'ilya': showTrainingDialogue('ilya',PRACTICAL_TUTORIAL.ilya.a.map(t=>[t,()=>resumeTraining('ilyaReply')])); break;
+            case 'ilyaReply': showTrainingDialogue('ilyaReply',[['Продолжить',()=>resumeTraining('stats')]]); break;
+            case 'stats': releaseTrainingNpc(); showTrainingDialogue('stats',[['Понятно',()=>resumeTraining('doors')]]); break;
+            case 'doors': showTrainingDialogue('doors',[['К директору по развитию',()=>trainingWorld('enter')]],TRAINING_VISUALS.doors); break;
+            case 'enter': trainingWorld('enter'); break;
+            case 'skip': showTrainingDialogue('skip',[['Начать работу',()=>finishTraining()]]); break;
+            default: beginHrTutorial();
+        }
+    }
+    function updateTrainingTask() {
+        const el=document.getElementById('training-task');
+        const walkArrow=player.x>333?'←':'→';
+        const targetArrow=player.x>425?'←':player.x<402?'→':'↑ / W';
+        const text=gameState==='world' && !tutorialCompleted ? ({walk:'ИНСТРУКТАЖ: подойди к Илье возле ресепшена '+walkArrow,talk:'ИНСТРУКТАЖ: поговори с Ильёй [ПРОБЕЛ]',enter:'ИНСТРУКТАЖ: дирекция продаж и развития '+targetArrow+' (верхняя дверь ↑ / W)'})[trainingStep] : '';
+        el.hidden=!text; if(text && el.textContent!==text) el.textContent=text;
+    }
+    function isTrainingDoor(room) { return room.name==='Дирекция продаж и развития'; }
+    function clueGuideActive() { return !!firstGuideClue && !['none','done'].includes(clueGuideStep); }
+    function clueGuideInProgress() { return clueGuideActive() && clueGuideStep !== 'pending'; }
+    function highlightClueGuideChoice() {
+        ['clue-hr-start','clue-hr-decline'].forEach((id,i)=>document.getElementById(id).classList.toggle('selected',i===clueGuideChoiceIndex));
+    }
+    function startClueGuide() {
+        if(!clueGuideVisible() || clueGuideStep!=='pending') return;
+        SoundManager.playSFX('ui_select');
+        clueGuideStep='briefing'; clearPressedKeys(); updateClueGuideUI(); saveGameCheckpoint();
+    }
+    function handleClueGuideKey(code, repeat) {
+        if(repeat) return;
+        if(code==='Escape') { finishClueGuide(); return; }
+        if(clueGuideStep==='pending') {
+            if(['ArrowUp','ArrowDown','KeyW','KeyS'].includes(code)) {
+                clueGuideChoiceIndex=1-clueGuideChoiceIndex; highlightClueGuideChoice(); SoundManager.playSFX('ui_move',0.7);
+            } else if(['Enter','NumpadEnter','Space'].includes(code)) {
+                document.getElementById(clueGuideChoiceIndex===0?'clue-hr-start':'clue-hr-decline').click();
+            }
+        } else if(code==='Tab') toggleInventory();
+    }
+    function clueGuideVisible() { return gameState==='world' && clueGuideActive() && tutorialCompleted; }
+    function updateClueGuideUI() {
+        const world=document.getElementById('clue-guide'); world.hidden=!clueGuideVisible();
+        if(world.hidden) delete world.dataset.phase;
+        else {
+            const phase=clueGuideStep==='pending'?'offer':'instructions';
+            if(world.dataset.phase!==phase) {
+                world.dataset.phase=phase;
+                const offer=phase==='offer';
+                document.getElementById('clue-hr-choices').hidden=!offer;
+                document.getElementById('clue-hr-instructions').hidden=offer;
+                document.getElementById('clue-guide-text').textContent=offer
+                    ? 'О! Ты нашёл улику! А знаешь, что с ней делать? Давай покажу?'
+                    : 'Все улики хранятся в твоём досье. Изучи находку и отметь, на кого она может указывать. Не спеши с обвинениями: подозрение ещё не доказательство.';
+                if(offer) { clueGuideChoiceIndex=0; highlightClueGuideChoice(); }
+            }
+        }
+        if (!world.hidden && world.dataset.clueId !== firstGuideClue) {
+            const clue=CLUES_DATABASE[firstGuideClue];
+            if (clue) {
+                world.dataset.clueId=firstGuideClue;
+                const hr=PRACTICAL_TUTORIAL.greeting;
+                const portrait=document.getElementById('clue-hr-avatar');
+                document.getElementById('clue-hr-name').textContent=hr.speaker;
+                portrait.onerror=()=>{ portrait.onerror=null; portrait.src=DEFAULT_AVATAR_SVG; };
+                portrait.src=hr.avatar || DEFAULT_AVATAR_SVG;
+                const preview=document.getElementById('clue-hr-image');
+                const fallback=document.getElementById('clue-hr-fallback');
+                preview.alt='Найденная улика';
+                preview.hidden=true; fallback.hidden=false;
+                preview.onload=()=>{ preview.hidden=false; fallback.hidden=true; };
+                preview.onerror=()=>{ preview.hidden=true; fallback.hidden=false; };
+                if (clue.img) preview.src=clue.img; else preview.removeAttribute('src');
+            }
+        }
+        const dossier=document.getElementById('clue-guide-dossier');
+        dossier.hidden=!(gameState==='inventory' && clueGuideInProgress());
+        if(!dossier.hidden) {
+            const label=dossier.querySelector('span');
+            const text='Саша (HR): Видишь выделенную улику? Открой её кликом или выбери стрелками и нажми ENTER.';
+            if(label.textContent!==text) label.textContent=text;
+        }
+        document.getElementById('clue-guide-zoom').hidden=!(gameState==='inventory' && invZoomOpen && zoomClueId===firstGuideClue && clueGuideInProgress());
+    }
+    function finishClueGuide() {
+        if(!clueGuideActive()) return;
+        clueGuideStep='done'; clearPressedKeys(); updateClueGuideUI();
+        document.querySelectorAll('.guide-clue').forEach(el => el.classList.remove('guide-clue'));
+        if (document.activeElement?.classList.contains('clue-skip-btn')) document.activeElement.blur();
+        if(!saveGameCheckpoint()) persistDossierNotes();
+    }
+
+    document.getElementById('clue-hr-start').addEventListener('click', startClueGuide);
+    document.querySelectorAll('.clue-skip-btn').forEach(btn => {
+        btn.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            finishClueGuide();
+        });
+    });
 
     function hideGameplayOverlaysForEnding() {
         ['ui-layer', 'minigame-layer', 'unmask-layer', 'phone-call-layer', 'top-hud', 'stats-hud'].forEach(id => {
@@ -3001,32 +3307,43 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     // ========================================================================
     // УВЕДОМЛЕНИЯ, ЗВОНКИ (БЕЗ ФОНА) И ДИАЛОГИ С NPC В КОРИДОРЕ
     // ========================================================================
-    function showNotify(text, color = "#ff4444") {
+    // Durations are shared by CSS and removal timers, in milliseconds.
+    const NOTICE_HOLD_MS = 6500;
+    const QUEST_HOLD_MS = 9000;
+    const NOTICE_FADE_MS = 300;
+    function applyNoticeLifetime(note, text, isQuest) {
+        const hold = isQuest ? Math.max(QUEST_HOLD_MS, Math.min(14000, text.length * 65)) : NOTICE_HOLD_MS;
+        note.style.setProperty('--notice-hold', `${hold}ms`);
+        if (isQuest) note.classList.add('quest');
+        setTimeout(() => note.remove(), hold + NOTICE_FADE_MS);
+    }
+    function showNotify(text, color = "#ff4444", isQuest = false) {
         const container = document.getElementById('notification-container');
         const note = document.createElement('div');
         note.className = 'notification';
-        // Preserve the original wording, color only the signed stat values.
+        // Keep the text readable against the dark panel; accent only signed values.
         const parts = text.split(/([+−-]\d+%?)/g);
         parts.forEach((part, i) => {
             if (i % 2 === 0) note.append(document.createTextNode(part));
             else {
-                const value = document.createElement('span'); value.className = 'notification-value';
-                value.style.color = part.startsWith('+') ? '#237b32' : '#b32626';
+                const value = document.createElement('span');
+                value.className = 'notification-value ' + (part.startsWith('+') ? 'positive' : 'negative');
                 value.textContent = part; note.appendChild(value);
             }
         });
+        applyNoticeLifetime(note, text, isQuest);
         container.appendChild(note);
-        setTimeout(() => { note.remove(); }, 4500); 
     }
 
-    function showTutorial(text) {
-        SoundManager.playSFX('tutorial_pop', 0.65);
+    function showTutorial(text, isQuest = false) {
+        // Quiet instructional notices do not play a sound.
         const container = document.getElementById('tutorial-container');
+        container.replaceChildren();
         const note = document.createElement('div');
         note.className = 'tutorial-popup';
         note.innerText = text;
+        applyNoticeLifetime(note, text, isQuest);
         container.appendChild(note);
-        setTimeout(() => { note.remove(); }, 4500);
     }
 
     function registerOfficeInteraction() {
@@ -3066,13 +3383,13 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             startStoryDialogue(STORY_DIALOGUES.call_7, phoneRoomObj, null, () => {
                 storyState.phase = '8';
                 setStageProgress(8, 38);
-                showNotify("Новое задание: Согласовать договор — юрисконсульт!", "#ffeb3b");
+                showNotify("Новое задание: Согласовать договор — юрисконсульт!", "#ffeb3b", true);
             });
         } else if (callId === 'call_18') {
             startStoryDialogue(STORY_DIALOGUES.call_18, phoneRoomObj, null, () => {
                 storyState.phase = '19';
                 setStageProgress(19, 86);
-                showNotify("Новое задание: Организовать ПНР — отдел технического сопровождения!", "#ffeb3b");
+                showNotify("Новое задание: Организовать ПНР — отдел технического сопровождения!", "#ffeb3b", true);
             });
         } else if (callId === 'call_20') {
             const raw20 = STORY_DIALOGUES.call_20;
@@ -3086,7 +3403,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             startStoryDialogue(assembled, phoneRoomObj, null, () => {
                 storyState.phase = '21';
                 setStageProgress(21, 95);
-                showNotify("Финал! Подписать акт — генеральный директор!", "#4caf50");
+                showNotify("Финал! Подписать акт — генеральный директор!", "#4caf50", true);
             });
         }
     }
@@ -3150,8 +3467,13 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         openGenericRoomDialogue(roomLikeObj, null, false);
     }
 
+    function isCorridorNpcVisible(npc) {
+        // Dima stays off screen until the introductory training has ended.
+        return !['hidden', 'escaped'].includes(npc.state) && (tutorialCompleted || npc.id !== 'n1');
+    }
+
     function getNearbyCorridorNpc() {
-        return npcs.find(npc => !['hidden', 'escaped'].includes(npc.state) && Math.abs(player.x - npc.x) < 30);
+        return npcs.find(npc => isCorridorNpcVisible(npc) && Math.abs(player.x - npc.x) < 30);
     }
 
     function getNearbyOfficeObject() {
@@ -3160,17 +3482,77 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             : (Math.abs(player.x - obj.x) < 20));
     }
 
+    function roomHasCurrentTask(room) {
+        if (!tutorialCompleted) return trainingStep==='enter' && isTrainingDoor(room);
+        return !!getActiveStoryConfig(room.id || room.name, room.name) ||
+            (room.branches || []).some(b=>!!getActiveStoryConfig(b.id,b.name)) ||
+            !!(room.subRoom && getActiveStoryConfig(room.subRoom.id,room.subRoom.name));
+    }
+    let contextStillMs = 0;
     function updateObjectInteractionHint() {
-        const hint = document.getElementById('object-interaction-hint');
-        const obj = gameState === 'world' && !getNearbyCorridorNpc() ? getNearbyOfficeObject() : null;
-        hint.hidden = !obj || !obj.hint;
-        if (!hint.hidden && hint.textContent !== obj.hint) hint.textContent = obj.hint;
+        const el = document.getElementById('door-interaction-hint');
+        const active = gameState==='world' && !clueGuideVisible() && !document.hidden;
+        const rows=[];
+        if(active && contextStillMs>=300) {
+            for(const side of ['top','bottom']) {
+                const room=rooms.find(r=>r.side===side&&isPlayerAtRoom(r));
+                if(room && (tutorialCompleted || (trainingStep==='enter' && isTrainingDoor(room)))) rows.push(side==='top'?'↑ / W — Войти':'↓ / S — Войти');
+            }
+            const npc=tutorialCompleted?getNearbyCorridorNpc():(trainingStep==='talk' && Math.abs(player.x-trainingNpc().x)<30?trainingNpc():null);
+            // Match tryInteract(): conversation takes priority over an object in range.
+            if (npc && (tutorialCompleted || (trainingStep === 'talk' && npc.id === 'n2'))) {
+                rows.push('ПРОБЕЛ — Поговорить');
+            } else if (tutorialCompleted) {
+                const obj = getNearbyOfficeObject();
+                if (obj) rows.push('ПРОБЕЛ — ' + (obj.hint || 'Осмотреть предмет'));
+            }
+        }
+        const text=rows.join('   ·   ');
+        const ready=!!text;
+        if(ready && el.textContent!==text) el.textContent=text;
+        el.hidden=false;
+        el.classList.toggle('visible',ready);
+        el.style.visibility=active?'visible':'hidden';
+    }
+
+    const officeLabelLayer=document.getElementById('office-label-layer');
+    const officeLabels=rooms.map(room=>{
+        const label=document.createElement('div');
+        label.className='office-label';
+        label.textContent=ROOM_SHORT_LABELS[room.name] || room.name;
+        officeLabelLayer.append(label);
+        return {room,label,x:room.x+(room.width||20)/2};
+    });
+    function drawOfficeLabels() {
+        const active=gameState==='world' && gameMode==='rookie' && !clueGuideVisible();
+        officeLabelLayer.hidden=!active;
+        if(!active) return;
+        const box=canvas.getBoundingClientRect(), sx=canvas.clientWidth/canvas.width, sy=canvas.clientHeight/canvas.height;
+        const px=x=>box.left+(canvas.width/2+(x+Math.floor(-cameraX))*ZOOM)*sx;
+        const py=y=>box.top+(canvas.height/2+(y+Math.floor(-WORLD_CAMERA_Y))*ZOOM)*sy;
+        const topEdges={29:92,77:92,174:92,301:92,347:92,406:92,463:92,516:124,565:124,681:106,858:106,908:124,946:124};
+        const bottomEdges={22:172,50:172,106:172,179:195,233:216,321:195,399:166,456:166,606:203,685:203,750:203,833:203};
+        for(const e of officeLabels) {
+            const upper=e.room.side==='top';
+            const edge=upper?(topEdges[e.room.x]??92):(bottomEdges[e.room.x]??203);
+            const y=py(edge)-(upper?e.label.offsetHeight:0);
+            e.label.classList.toggle('goal',roomHasCurrentTask(e.room));
+            e.label.style.left=px(e.x)+'px';
+            e.label.style.top=y+'px';
+        }
     }
 
     function tryInteract() {
+        if(clueGuideVisible()) return;
+        if(!tutorialCompleted) {
+            const npc=trainingNpc();
+            if(trainingStep==='talk' && npc && Math.abs(player.x-npc.x)<30) resumeTraining('ilya');
+            return;
+        }
         saveGameCheckpoint();
         const npc = getNearbyCorridorNpc();
         if (npc) {
+            stopAmbientChat();
             npc.facing = (player.x < npc.x) ? -1 : 1;
             npc.state = 'idle';
             npc.waitTimer = 180;
@@ -3257,7 +3639,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '2';
                     setStageProgress(2, 8);
-                    showNotify("Задание обновлено: изучить ТЗ — отдел технического сопровождения!", "#4caf50");
+                    showNotify("Задание обновлено: изучить ТЗ — отдел технического сопровождения!", "#4caf50", true);
                 }
             };
         }
@@ -3267,7 +3649,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '3';
                     setStageProgress(3, 14);
-                    showNotify("Задание обновлено: обойти 5 профильных отделов!", "#4caf50");
+                    showNotify("Задание обновлено: обойти 5 профильных отделов!", "#4caf50", true);
                 }
             };
         }
@@ -3337,7 +3719,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                     onComplete: () => {
                         storyState.phase = '5_5';
                         setStageProgress(5, 32);
-                        showNotify("Согласуй ТКП — финансовый директор!", "#ffeb3b");
+                        showNotify("Согласуй ТКП — финансовый директор!", "#ffeb3b", true);
                     }
                 };
             }
@@ -3348,7 +3730,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '6';
                     setStageProgress(6, 35);
-                    showNotify("ТКП согласовано! Передай оригинал офис-менеджеру!", "#4caf50");
+                    showNotify("ТКП согласовано! Передай оригинал офис-менеджеру!", "#4caf50", true);
                 }
             };
         }
@@ -3360,7 +3742,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                     storyState.pendingCall = 'call_7';
                     storyState.interactionsUntilCall = 2;
                     setStageProgress(7, 37);
-                    showNotify("Оригинал ТКП отправлен! Походи по офису (пообщайся или загляни в 2 кабинета).", "#2196f3");
+                    showNotify("Оригинал ТКП отправлен! Походи по офису (пообщайся или загляни в 2 кабинета).", "#2196f3", true);
                 }
             };
         }
@@ -3391,7 +3773,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '9_2';
                     setStageProgress(9, 46);
-                    showNotify("Срочно беги обратно в Юридический отдел!", "#ff4444");
+                    showNotify("Срочно беги обратно в Юридический отдел!", "#ff4444", true);
                 }
             };
         }
@@ -3401,7 +3783,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '10';
                     setStageProgress(10, 50);
-                    showNotify("Новое задание: отчитаться о проекте — заместитель директора!", "#ffeb3b");
+                    showNotify("Новое задание: отчитаться о проекте — заместитель директора!", "#ffeb3b", true);
                 }
             };
         }
@@ -3411,7 +3793,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '11_12';
                     setStageProgress(11, 55);
-                    showNotify("Новое задание: Изучай улики в досье [TAB] и записывай гипотезы! А также: Встретить курьера — вход в офис; выставить счёт — бухгалтерия!", "#ffeb3b");
+                    showNotify("Новое задание: Изучай улики в досье [TAB] и записывай гипотезы! А также: Встретить курьера — вход в офис; выставить счёт — бухгалтерия!", "#ffeb3b", true);
                 }
             };
         }
@@ -3439,7 +3821,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                     onComplete: () => {
                         storyState.phase = '13';
                         setStageProgress(13, 62);
-                        showNotify("Оплата 80% получена! Проверь поставку в Закупках!", "#4caf50");
+                        showNotify("Оплата 80% получена! Проверь поставку в Закупках!", "#4caf50", true);
                     }
                 };
             }
@@ -3450,7 +3832,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '14';
                     setStageProgress(14, 68);
-                    showNotify("Решить проблему на таможне — отдел ВЭД!", "#ff9800");
+                    showNotify("Решить проблему на таможне — отдел ВЭД!", "#ff9800", true);
                 }
             };
         }
@@ -3460,7 +3842,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '15';
                     setStageProgress(15, 74);
-                    showNotify("Груз прошёл таможню! Получить ПО — IT отдел!", "#4caf50");
+                    showNotify("Груз прошёл таможню! Получить ПО — IT отдел!", "#4caf50", true);
                 }
             };
         }
@@ -3470,7 +3852,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '16_17';
                     setStageProgress(16, 79);
-                    showNotify("Получить паспорт изделия — отдел технического сопровождения; выписать УПД — бухгалтерия!", "#ffeb3b");
+                    showNotify("Получить паспорт изделия — отдел технического сопровождения; выписать УПД — бухгалтерия!", "#ffeb3b", true);
                 }
             };
         }
@@ -3498,7 +3880,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                         storyState.pendingCall = 'call_18';
                         storyState.interactionsUntilCall = 2;
                         setStageProgress(18, 84);
-                        showNotify("Товар отгружен! Пройдитесь по офису (2 взаимодействия) — скоро позвонит клиент.", "#2196f3");
+                        showNotify("Товар отгружен! Пройдитесь по офису (2 взаимодействия) — скоро позвонит клиент.", "#2196f3", true);
                     }
                 };
             }
@@ -3511,7 +3893,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                     storyState.pendingCall = 'call_20';
                     storyState.interactionsUntilCall = 1;
                     setStageProgress(20, 91);
-                    showNotify("ПНР завершен! Сделай действие в офисе для звонка от клиента.", "#4caf50");
+                    showNotify("ПНР завершен! Сделай действие в офисе для звонка от клиента.", "#4caf50", true);
                 }
             };
         }
@@ -3533,7 +3915,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             SoundManager.playSFX('stat_good');
             storyState.phase = '4';
             setStageProgress(4, 22);
-            showNotify("Все 5 тех. решений собраны! (+20% Маржа x2) Новое задание: рассчитать себестоимость и ТКП!", "#4caf50");
+            showNotify("Все 5 тех. решений собраны! (+20% Маржа x2) Новое задание: рассчитать себестоимость и ТКП!", "#4caf50", true);
         } else {
             showNotify(`Тех. решение получено (${count}/5)!`, "#4caf50");
         }
@@ -3659,11 +4041,52 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         return false;
     }
 
+    // Ambient conversations are cosmetic and never count as office interactions.
+    let ambientChat=null, ambientCooldown=12000, lastAmbientIndex=-1;
+    function stopAmbientChat() {
+        if(!ambientChat) return;
+        for(const npc of ambientChat.people) {
+            if(npc.exitSpeech?.ambient) npc.exitSpeech=null;
+            if(npc.state==='idle' || npc.state==='walk') { npc.state='walk'; npc.waitTimer=0; npc.doorCooldown=Math.max(npc.doorCooldown,120); }
+        }
+        ambientChat=null;
+        ambientCooldown=18000+Math.random()*18000;
+    }
+    function advanceAmbientLine() {
+        const chat=ambientChat;
+        for(const npc of chat.people) if(npc.exitSpeech?.ambient) npc.exitSpeech=null;
+        const line=chat.lines[++chat.index];
+        if(!line) {stopAmbientChat();return;}
+        const npc=chat.people.find(n=>n.id===line[0]);
+        chat.remaining=Math.max(2300,Math.min(4800,1100+line[1].length*48));
+        npc.exitSpeech={text:line[1],pauseMs:chat.remaining,fadeMs:EXIT_SPEECH_FADE_MS,ambient:true};
+    }
+    function updateAmbientChat(ms) {
+        if(!tutorialCompleted) return;
+        if(ambientChat) {
+            if(ambientChat.people.some(n=>!['walk','idle'].includes(n.state)) || ambientChat.people.every(n=>Math.abs(n.x-player.x)>145)) {stopAmbientChat();return;}
+            ambientChat.remaining-=ms;
+            if(ambientChat.remaining<=0) advanceAmbientLine();
+            return;
+        }
+        ambientCooldown=Math.max(0,ambientCooldown-ms);
+        if(ambientCooldown>0 || typeof NPC_CORRIDOR_CHATS==='undefined') return;
+        const candidates=NPC_CORRIDOR_CHATS.map((lines,index)=>({lines,index,people:[...new Set(lines.map(l=>l[0]))].map(id=>npcs.find(n=>n.id===id))})).filter(c=>c.people.length===2 && c.people.every(n=>n && ['walk','idle'].includes(n.state) && !n.exitSpeech && Math.abs(n.x-player.x)<110) && Math.abs(c.people[0].x-c.people[1].x)>=12 && Math.abs(c.people[0].x-c.people[1].x)<=40 && Math.abs(c.people[0].y-c.people[1].y)<22);
+        if(!candidates.length) return;
+        const fresh=candidates.filter(c=>c.index!==lastAmbientIndex), pool=fresh.length?fresh:candidates;
+        const chosen=pool[Math.floor(Math.random()*pool.length)]; lastAmbientIndex=chosen.index;
+        ambientChat={...chosen,index:-1,remaining:0};
+        const [a,b]=chosen.people;
+        a.facing=a.x<b.x?1:-1; b.facing=-a.facing;
+        for(const npc of chosen.people) {npc.state='idle';npc.frame=0;npc.animTimer=0;}
+        advanceAmbientLine();
+    }
+
     function update(frameTime = performance.now()) {
         const elapsedMs = lastSpeechFrameTime === null ? 0
             : Math.max(0, Math.min(100, frameTime - lastSpeechFrameTime));
         lastSpeechFrameTime = frameTime;
-        if (previousFrameState !== gameState) resetFixedClock(worldClock);
+        if (previousFrameState !== gameState) { resetFixedClock(worldClock); contextStillMs=0; if(gameState!=='world') stopAmbientChat(); }
         previousFrameState = gameState;
         if (document.hidden) { resetFixedClock(worldClock); return; }
         if (gameState === 'world') {
@@ -3674,6 +4097,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     }
 
     function updateWorld(elapsedMs = 0) {
+        if(clueGuideVisible()) { contextStillMs=0; stopAmbientChat(); clearPressedKeys(); return; }
         let isMoving = false;
         
         if ((keys['ArrowLeft'] || keys['KeyA']) && player.x > 22) { 
@@ -3696,9 +4120,23 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             player.frame = 0; 
         }
 
-        checkTutorials();
+        if(!tutorialCompleted && trainingStep==='walk' && Math.abs(player.x-trainingNpc().x)<30) {
+            tutNpc=true; resumeTraining('interact'); return;
+        }
+        contextStillMs = isMoving || keys['ArrowLeft'] || keys['KeyA'] || keys['ArrowRight'] || keys['KeyD'] ? 0 : Math.min(300,contextStillMs+elapsedMs);
+        updateAmbientChat(elapsedMs);
 
         npcs.forEach(npc => {
+            if(!tutorialCompleted) {
+                // Freeze in the idle pose on the actual corridor floor, not on initial wall coordinates.
+                if (npc.state !== 'hidden' && npc.state !== 'escaped') {
+                    npc.y = getCorridorY(npc.x, npc.type);
+                    npc.frame = 0;
+                    npc.animTimer = 0;
+                }
+                return;
+            }
+            if(ambientChat?.people.includes(npc)) return;
             if (updateNpcExitSpeech(npc, elapsedMs)) return;
             if (npc.state === 'walk') {
                 if (npc.doorCooldown > 0) npc.doorCooldown--;
@@ -3778,10 +4216,10 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             }
         });
 
-        if (player.x > cameraX + deadZoneHalfWidth) cameraX = player.x - deadZoneHalfWidth;
-        else if (player.x < cameraX - deadZoneHalfWidth) cameraX = player.x + deadZoneHalfWidth;
-
-        cameraX = clampWorldCamera(cameraX);
+        let targetCameraX=cameraX;
+        if (player.x > cameraX + deadZoneHalfWidth) targetCameraX = player.x - deadZoneHalfWidth;
+        else if (player.x < cameraX - deadZoneHalfWidth) targetCameraX = player.x + deadZoneHalfWidth;
+        cameraX = clampWorldCamera(cameraX + (targetCameraX-cameraX)*0.20);
 
         if (keys['ArrowUp'] || keys['KeyW']) {
             const topRoom = rooms.find(r => r.side === 'top' && isPlayerAtRoom(r));
@@ -3791,7 +4229,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 keys['KeyW'] = false;
             }
         }
-        if (keys['ArrowDown'] || keys['KeyS']) {
+        if (gameState==='world' && (keys['ArrowDown'] || keys['KeyS'])) {
             const botRoom = rooms.find(r => r.side === 'bottom' && isPlayerAtRoom(r));
             if (botRoom) {
                 tryEnterRoom(botRoom);
@@ -3848,6 +4286,11 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     }
 
     function tryEnterRoom(room) {
+        if(!tutorialCompleted) {
+            if(trainingStep!=='enter' || !isTrainingDoor(room)) return;
+            tutTopDoor=true; tutBotDoor=true; tutNpc=true; tutDialogue=true;
+            finishTraining(false);
+        }
         saveGameCheckpoint();
         if (room.closedDoor || isVisitedServer(room)) SoundManager.playSFX('obj_interact');
         else {
@@ -4060,7 +4503,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         const effective = o => first ? {respect: o.respect, item: o.item && !PLAYER_INVENTORY.items.includes(o.item) ? o.item : null,
             clue: o.clue && !PLAYER_INVENTORY.clues.includes(o.clue) ? o.clue : null} : {respect:0};
         function showResult(reaction) {
-            setSpeakerUI(reaction);
+            setSpeakerUI(reaction, scene);
             qText.innerText = reaction.text;
             prompt.innerText = 'Реакция:';
             container.innerHTML = '';
@@ -4096,7 +4539,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             }
             makeSideButton(container, label, () => {
                 if (opt.carryTrashText && first && !visitedRespect[key]) {
-                    setSpeakerUI(opt.reaction);
+                    setSpeakerUI(opt.reaction, scene);
                     qText.innerText = opt.reaction.text;
                     prompt.innerText = 'Действие:';
                     container.innerHTML = '';
@@ -4181,6 +4624,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 adjustStats({ life: 1 });
                 saveGameCheckpoint(true);
                 showNotify("👑 Королевский перерыв в дальней уборной! Получена +1 ❤️ жизнь!", "#4caf50");
+                setSpeakerUI({speaker: "Мысли", avatar: null});
                 document.getElementById('question-text').innerText = "Вы повесили табличку «Я люблю какать» на ручку двери и устроили королевский перерыв в тишине. Нервы полностью восстановлены (+1 ❤️ жизнь)!";
                 poopBtn.remove();
                 selectedOptionIndex = 0;
@@ -4750,10 +5194,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         if (Array.isArray(reactionData)) {
             const step = reactionData[rIdx];
             const isLast = (rIdx >= reactionData.length - 1);
-            setSpeakerUI({
-                speaker: step.speaker !== undefined ? step.speaker : speaker,
-                avatar: step.avatar !== undefined ? step.avatar : avatar
-            });
+            setSpeakerUI(step, { speaker, avatar });
             if (step.clue) grantClue(step.clue);
 
             document.getElementById('question-text').innerText = step.q;
@@ -5011,7 +5452,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     const MINIGAME_CONFIGS = {
         printer: {
             title: "🖨️ ЗАЖЕВАННАЯ БУМАГА В МФУ",
-            rules: "В принтере застряла важная страница договора!<br><br>• Когда игра начнётся, жёлтый ползунок начнёт двигаться по шкале.<br>• Нажмите <b>[ПРОБЕЛ]</b>, <b>[ENTER]</b> или кликните по окну, когда ползунок окажется в <b>ЗЕЛЁНОЙ</b> зоне.<br>• Нужно аккуратно подтянуть лист <b>3 раза</b>.<br>• После каждого успешного действия зелёная зона становится немного уже, а ползунок движется быстрее.<br><br>• Базово у вас <b>2 жизни (❤️❤️)</b> (или <b>3 жизни ❤️❤️❤️</b> с Мишкой с кляпом)!",
+            rules: "<b>Цель:</b> вытащи лист за 3 точных попадания.<svg class=\"mg-illustration\" viewBox=\"0 0 480 108\" role=\"img\" aria-label=\"Жёлтый ползунок вне зелёной зоны — ждать; внутри — нажимать\"><g font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\"><g fill=\"#445064\"><rect x=\"12\" y=\"18\" width=\"212\" height=\"32\" rx=\"3\"/><rect x=\"256\" y=\"18\" width=\"212\" height=\"32\" rx=\"3\"/></g><g fill=\"#4caf50\"><rect x=\"111\" y=\"20\" width=\"55\" height=\"28\"/><rect x=\"355\" y=\"20\" width=\"55\" height=\"28\"/></g><g fill=\"#ffeb3b\"><rect x=\"44\" y=\"10\" width=\"9\" height=\"48\"/><rect x=\"377\" y=\"10\" width=\"9\" height=\"48\"/></g><text x=\"118\" y=\"78\" fill=\"#ffaaaa\">РАНО — ЖДИ</text><text x=\"362\" y=\"78\" fill=\"#a2f3ac\">В ЗОНЕ — НАЖИМАЙ!</text></g></svg><b>ПРОБЕЛ / ENTER / клик</b> — тяни, когда центр жёлтого ползунка в зелёной зоне. После попадания шкала ускоряется и сужается. Промах отнимает жизнь.<br><b>2 жизни</b> (3 с Мишкой с кляпом). Победа: +5% респекта; неудача: −10% респекта.",
             canvasWidth: 560,
             canvasHeight: 140,
             actionLabel: "ТЯНУТЬ ЛИСТ! [ПРОБЕЛ / ENTER]",
@@ -5021,7 +5462,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         },
         dino: {
             title: "🦖 БИТВА ЗА МАРЖУ: ПЕРЕГОВОРЫ ПО ЗАКУПКЕ",
-            rules: "Цены на комплектующие взлетели <b>(-30% маржи)</b>! Чтобы спасти бюджет сделки, нужно продавить поставщика на выгодные условия.<br><br>• Нажмите <b>[ПРОБЕЛ]</b>, <b>[W]</b>, <b>[⬆]</b> или кликните по экрану, чтобы совершить <b>первый прыжок</b> и начать забег.<br>• Перепрыгивайте все <b>8 ценовых и бюрократических преград</b> (они идут с разным интервалом!) — каждая возвращает маржу (максимум <b>+15%</b>).<br>• Базово у вас <b>2 жизни (❤️❤️)</b> (или <b>3 жизни ❤️❤️❤️</b> с Кубиком Рубика)!",
+            rules: "<b>Цель:</b> перепрыгни 8 препятствий и верни до 15% маржи.<svg class=\"mg-illustration\" viewBox=\"0 0 480 108\" role=\"img\" aria-label=\"Динозаврик перепрыгивает препятствие\"><path d=\"M12 84H468\" stroke=\"#fff\" stroke-width=\"2\"/><g fill=\"#ef5350\"><rect x=\"218\" y=\"52\" width=\"22\" height=\"32\"/><rect x=\"412\" y=\"56\" width=\"28\" height=\"28\"/></g><path d=\"M68 64Q225 -65 330 76\" fill=\"none\" stroke=\"#a2f3ac\" stroke-dasharray=\"6 4\" stroke-width=\"2\"/><g fill=\"#4caf50\"><rect x=\"48\" y=\"61\" width=\"28\" height=\"23\"/><rect x=\"203\" y=\"15\" width=\"28\" height=\"23\" opacity=\".8\"/></g><g fill=\"#fff\"><rect x=\"68\" y=\"65\" width=\"4\" height=\"4\"/><rect x=\"223\" y=\"19\" width=\"4\" height=\"4\"/></g><g fill=\"#ffeb3b\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\"><text x=\"229\" y=\"48\">НАЦЕНКА!</text><text x=\"426\" y=\"51\">НДС!</text></g><text x=\"100\" y=\"100\" fill=\"#fff\" font-size=\"12\">ПРЫЖОК ДО ПРЕГРАДЫ</text></svg><b>ПРОБЕЛ / W / ↑ / ENTER / клик</b> — прыжок. Первый прыжок запускает забег; нажимай перед препятствием. Столкновение отнимает жизнь.<br>Цены уже выросли (−30% маржи). За пройденные препятствия возвращается часть маржи. <b>2 жизни</b> (3 с Кубиком Рубика).",
             canvasWidth: 560,
             canvasHeight: 200,
             actionLabel: "ПРЫЖОК! [ПРОБЕЛ / W / ⬆]",
@@ -5031,7 +5472,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         },
         shaman: {
             title: "🥁 ШАМАНСКИЙ БУБЕН БАИРА (ПНР)",
-            rules: "Запускаем печь на 5500°C по видеосвязи через местного шамана Баира!<br><br>• Жёлтое кольцо будет сужаться к центру бубна.<br>• Жмите <b>[ПРОБЕЛ]</b>, <b>[ENTER]</b> или кликайте в момент, когда кольцо совпадёт с <b>БЕЛЫМ</b> кругом (оно станет зелёным).<br>• Нужно сделать <b>6 точных ударов</b>.<br>• Базово у вас <b>2 жизни (❤️❤️)</b> (или <b>3 жизни ❤️❤️❤️</b> с Розовым демпфером)!",
+            rules: "<b>Цель:</b> 6 точных ударов в бубен.<svg class=\"mg-illustration\" viewBox=\"0 0 480 108\" role=\"img\" aria-label=\"Сужающееся кольцо: рано, попадание, поздно\"><g fill=\"#5d4037\"><circle cx=\"80\" cy=\"44\" r=\"24\"/><circle cx=\"240\" cy=\"44\" r=\"24\"/><circle cx=\"400\" cy=\"44\" r=\"24\"/></g><g fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"><circle cx=\"80\" cy=\"44\" r=\"22\"/><circle cx=\"240\" cy=\"44\" r=\"22\"/><circle cx=\"400\" cy=\"44\" r=\"22\"/></g><g fill=\"none\" stroke-width=\"4\"><circle cx=\"80\" cy=\"44\" r=\"39\" stroke=\"#ffeb3b\"/><circle cx=\"240\" cy=\"44\" r=\"22\" stroke=\"#4caf50\"/><circle cx=\"400\" cy=\"44\" r=\"8\" stroke=\"#ffeb3b\"/></g><g font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\"><text x=\"80\" y=\"99\" fill=\"#fff\">РАНО</text><text x=\"240\" y=\"99\" fill=\"#a2f3ac\">БЕЙ!</text><text x=\"400\" y=\"99\" fill=\"#fff\">ПОЗДНО</text></g></svg><b>ПРОБЕЛ / ENTER / клик</b> — ударь, когда кольцо станет зелёным (совпадает с белым кругом). Промах или пропущенное кольцо отнимают жизнь. После попадания кольцо ускоряется.<br><b>2 жизни</b> (3 с Розовым демпфером). Победа: +10% респекта; неудача: −10% маржи.",
             canvasWidth: 560,
             canvasHeight: 210,
             actionLabel: "УДАРИТЬ В БУБЕН! [ПРОБЕЛ / ENTER]",
@@ -5041,10 +5482,10 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         },
         container: {
             title: "📦 ЗАГРУЗКА КОНТЕЙНЕРА",
-            rules: "Уложите как можно больше из 9 фигур. Они не падают.<br><br>• <b>Мышь:</b> выберите фигуру в ряду и щёлкните по клетке. Внизу поля — поворот и возврат в ряд.<br>• <b>Клавиатура:</b> цифры [1–9] — выбор фигуры, стрелки / [W A S D] — движение, [SHIFT] (левый или правый) — поворот, [ENTER / ПРОБЕЛ] — размещение, [X] — возврат в ряд.<br>• Фигуры можно переставлять. Жизни не расходуются, таймера нет.<br>• <b>Маржа: +1% за фигуру в контейнере, −3% за каждую оставшуюся.</b><br>• <b>ЗАВЕРШИТЬ ЗАГРУЗКУ</b> или [F] — итог.",
+            rules: "<b>Цель:</b> уложи как можно больше фигур из 9. Фигуры не падают; можно поворачивать и переставлять.<svg class=\"mg-illustration\" viewBox=\"0 0 480 108\" role=\"img\" aria-label=\"Выбрать фигуру, повернуть, уложить в свободные клетки\"><defs><pattern id=\"mg-grid\" width=\"18\" height=\"18\" patternUnits=\"userSpaceOnUse\"><rect width=\"18\" height=\"18\" fill=\"#101820\" stroke=\"#52616a\" stroke-width=\"1\"/></pattern></defs><g fill=\"#e7ae49\" stroke=\"#25313c\"><rect x=\"30\" y=\"8\" width=\"18\" height=\"18\"/><rect x=\"30\" y=\"26\" width=\"18\" height=\"18\"/><rect x=\"30\" y=\"44\" width=\"18\" height=\"18\"/><rect x=\"48\" y=\"44\" width=\"18\" height=\"18\"/><rect x=\"179\" y=\"8\" width=\"18\" height=\"18\"/><rect x=\"197\" y=\"8\" width=\"18\" height=\"18\"/><rect x=\"215\" y=\"8\" width=\"18\" height=\"18\"/><rect x=\"179\" y=\"26\" width=\"18\" height=\"18\"/></g><g stroke=\"#fff\" stroke-width=\"2\" fill=\"none\"><path d=\"M90 35H145l-8-7m8 7-8 7\"/><path d=\"M250 35H300l-8-7m8 7-8 7\"/></g><rect x=\"324\" y=\"8\" width=\"126\" height=\"72\" fill=\"url(#mg-grid)\" stroke=\"#aaa\"/><g fill=\"#e7ae49\" stroke=\"#25313c\"><rect x=\"324\" y=\"8\" width=\"18\" height=\"18\"/><rect x=\"342\" y=\"8\" width=\"18\" height=\"18\"/><rect x=\"360\" y=\"8\" width=\"18\" height=\"18\"/><rect x=\"324\" y=\"26\" width=\"18\" height=\"18\"/></g><g fill=\"#6898bc\" stroke=\"#25313c\"><rect x=\"414\" y=\"44\" width=\"18\" height=\"18\"/><rect x=\"432\" y=\"44\" width=\"18\" height=\"18\"/><rect x=\"414\" y=\"62\" width=\"18\" height=\"18\"/><rect x=\"432\" y=\"62\" width=\"18\" height=\"18\"/></g><g fill=\"#fff\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\"><text x=\"48\" y=\"99\">1. ВЫБЕРИ</text><text x=\"207\" y=\"99\">2. ПОВЕРНИ</text><text x=\"387\" y=\"99\">3. УЛОЖИ</text></g></svg><b>Мышь:</b> выбери груз в ряду → наведи на поле → кликни. Поворот и возврат — кнопки под полем. Зелёная подсветка — можно уложить; красная — нельзя.<div class=\"mg-controls\"><b>1–9</b><span>Выбрать фигуру</span><b>WASD / стрелки</b><span>Переместить</span><b>SHIFT</b><span>Повернуть</span><b>ENTER / ПРОБЕЛ</b><span>Уложить</span><b>X</b><span>Вернуть в ряд</span><b>Y (Н)</b><span>Завершить загрузку</span></div><b>+1% маржи</b> за уложенную фигуру, <b>−3%</b> за оставшуюся. Нет таймера и потери жизней.",
             canvasWidth: 560,
             canvasHeight: 320,
-            actionLabel: "ЗАВЕРШИТЬ ЗАГРУЗКУ [F]",
+            actionLabel: "ЗАВЕРШИТЬ ЗАГРУЗКУ [Y / Н]",
             bgm: "bgm_minigame_container",
             fallbackBgm: "bgm_minigame_arcade"
         }
@@ -5086,9 +5527,10 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
 
         const stormShaman = type === 'shaman' && storyState.pnrBranch === 'storm';
         document.getElementById('minigame-title').innerText = stormShaman ? '🥁 ШАМАНСКИЙ БУБЕН БАИРА: РАЗОГНАТЬ ПУРГУ' : cfg.title;
-        const sizeIntro = type === 'container' ? `<b>Контейнер: ${storyState.eaeuContainer20 ? "20 футов (6×4, до 6 фигур)" : "30 футов (9×4, до 9 фигур)"}.</b><br>` : '';
-        document.getElementById('minigame-rules').innerHTML = sizeIntro + (stormShaman ? cfg.rules.replace('Запускаем печь на 5500°C по видеосвязи через местного шамана Баира!', 'Помогаем шаману Баиру разогнать пургу, чтобы инженеры смогли добраться до базы. Штраф за ожидание погоды: −30% маржи; при проигрыше дополнительно −10%.') : cfg.rules) + (hasBonusItem ? `<br><br><b style="color:#2e7d32;">${cfg.bonusText}</b>` : '');
+        const sizeIntro = type === 'container' ? `<b>Контейнер: ${storyState.eaeuContainer20 ? "20 футов (6×4). Максимум 6 фигур — все 9 не поместятся." : "30 футов (9×4). Можно уложить все 9 фигур."}</b><br>` : '';
+        document.getElementById('minigame-rules').innerHTML = sizeIntro + (stormShaman ? cfg.rules.replace('Победа: +10% респекта; неудача: −10% маржи.', 'Пурга: победа — +10% респекта и −30% маржи за ожидание; неудача — −40% маржи.') : cfg.rules) + (hasBonusItem ? `<br><br><b style="color:#2e7d32;">${cfg.bonusText}</b>` : '');
         document.getElementById('minigame-intro-panel').style.display = 'block';
+        document.getElementById('container-controls-note').hidden = true;
         document.getElementById('minigame-result-panel').style.display = 'none';
 
         const statusEl = document.getElementById('minigame-status');
@@ -5198,6 +5640,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         btnEl.innerText = cfg.actionLabel;
 
         if (st.type === 'container') {
+            document.getElementById('container-controls-note').hidden = false;
             startContainerLoad(st, mgCanvas);
             return;
         }
@@ -5678,7 +6121,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         const st=activeMinigame;
         if (!st || !containerActive(st)) return;
         if (/^(Digit|Numpad)[1-9]$/.test(code)) {selectContainerPiece(st,Number(code.slice(-1))-1);return;}
-        if (code==='KeyF') {finishContainerLoad();return;}
+        if (code==='KeyY') {finishContainerLoad();return;}
         if (code==='ShiftLeft' || code==='ShiftRight') {rotateContainerPiece(st);return;}
         if (code==='KeyX' || code==='Delete') {removeContainerPiece(st);return;}
         if (['Enter','NumpadEnter','Space'].includes(code)) {placeContainerPiece(st);return;}
@@ -5823,6 +6266,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         if (res.applyStats) res.applyStats();
 
         document.getElementById('minigame-canvas').style.display = 'none';
+        document.getElementById('container-controls-note').hidden = true;
         document.getElementById('minigame-intro-panel').style.display = 'none';
 
         const resPanel = document.getElementById('minigame-result-panel');
@@ -5944,7 +6388,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     function getEntityScreenRect(entity) {
         // Те же округления и трансформация камеры, что и у спрайтов в draw().
         const x = canvas.width / 2 + (Math.floor(entity.x) + Math.floor(-cameraX)) * ZOOM;
-        const feet = canvas.height / 2 + (Math.floor(entity.y) + Math.floor(-player.y)) * ZOOM;
+        const feet = canvas.height / 2 + (Math.floor(entity.y) + Math.floor(-WORLD_CAMERA_Y)) * ZOOM;
         return {
             x: x + Math.floor(-entity.w / 2) * ZOOM,
             y: feet - entity.h * ZOOM,
@@ -5991,7 +6435,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
 
     function drawNpcExitBubbles() {
         const speaking = gameState === 'world'
-            ? npcs.filter(npc => npc.exitSpeech && ['walk', 'idle'].includes(npc.state)) : [];
+            ? npcs.filter(npc => isCorridorNpcVisible(npc) && npc.exitSpeech && ['walk', 'idle'].includes(npc.state)) : [];
         const activeIds = new Set(speaking.map(npc => npc.id));
         for (const [id,el] of speechElements) if (!activeIds.has(id)) el.hidden = true;
         if (!speaking.length) return;
@@ -6018,6 +6462,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 continue;
             }
             if (el.textContent !== npc.exitSpeech.text) el.textContent = npc.exitSpeech.text;
+            el.classList.toggle('ambient-chat',!!npc.exitSpeech.ambient);
             el.hidden = false;
             const rect = placeNpcExitBubble(sprite, {w:el.offsetWidth,h:el.offsetHeight}, placed, bounds);
             el.style.transform = `translate(${Math.round(rect.x)}px, ${Math.round(rect.y)}px)`;
@@ -6031,7 +6476,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     // ОТРИСОВКА МИРА КОРИДОРА
     // ========================================================================
     function draw() {
-        if (gameState !== 'splash' && gameState !== 'menu' && gameState !== 'end') {
+        if (gameState !== 'splash' && gameState !== 'menu' && gameState !== 'mode_select' && gameState !== 'end') {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.save();
             ctx.imageSmoothingEnabled = false;
@@ -6039,7 +6484,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             const cutscene = gameState === 'cutscene_boris_escape' && activeBorisEscape?.showCorridor ? activeBorisEscape : null;
             const drawZoom = cutscene ? Math.min(ZOOM, canvas.width / 165, canvas.height / 175) : ZOOM;
             ctx.scale(drawZoom, drawZoom);
-            ctx.translate(Math.floor(-(cutscene ? cutscene.cameraX : cameraX)), Math.floor(-(cutscene ? cutscene.cameraY : player.y)));
+            ctx.translate(Math.floor(-(cutscene ? cutscene.cameraX : cameraX)), Math.floor(-(cutscene ? cutscene.cameraY : WORLD_CAMERA_Y)));
             
             if (bgImage.complete && bgImage.naturalWidth > 0) {
                 ctx.drawImage(bgImage, 0, 0, BG_WIDTH, BG_HEIGHT);
@@ -6056,7 +6501,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             }
             
             npcs.forEach(npc => {
-                if (!['hidden', 'escaped'].includes(npc.state)) {
+                if (isCorridorNpcVisible(npc)) {
                     renderables.push({ img: npc.img, x: npc.x, y: npc.y, w: npc.w, h: npc.h, frame: npc.frame, frameWidth: npc.frameWidth, facing: npc.facing });
                 }
             });
@@ -6079,8 +6524,9 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
 
             ctx.restore();
         }
+        drawOfficeLabels();
         drawNpcExitBubbles(); // Also hides speech when entering menus or dialogues.
-        updateObjectInteractionHint();
+        updateObjectInteractionHint(); updateTrainingTask(); updateClueGuideUI();
         requestAnimationFrame(frameTime => { update(frameTime); draw(); });
     }
 
@@ -6092,13 +6538,10 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     }
 
     function resizeWorldCanvasForFullscreen() {
-        const fullscreen = document.fullscreenElement === document.documentElement;
-        // Keep the original logical height and zoom; adapt only the visible width.
-        const logicalWidth = fullscreen
-            ? Math.max(1, Math.round(canvas.height * canvas.clientWidth / Math.max(1, canvas.clientHeight)))
-            : WORLD_CANVAS_WIDTH;
-        if (canvas.width === logicalWidth) return;
-        canvas.width = logicalWidth;
+        const logicalWidth = Math.max(1, Math.round(canvas.height * canvas.clientWidth / Math.max(1, canvas.clientHeight)));
+        const nextZoom = Math.max(BASE_ZOOM, logicalWidth / BG_WIDTH);
+        if (canvas.width === logicalWidth && ZOOM === nextZoom) return;
+        canvas.width = logicalWidth; ZOOM = nextZoom;
         ctx.imageSmoothingEnabled = false;
         cameraX = clampWorldCamera(activeBorisEscape?.showCorridor ? activeBorisEscape.cameraX : player.x);
     }
