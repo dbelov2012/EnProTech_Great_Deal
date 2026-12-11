@@ -1292,7 +1292,18 @@
         }
         /* End PIXEL ART UI THEME */
         /* Сюжетные подсказки и отдельный информационный экран итогов. */
-        #rookie-story-hint { margin-top: 6px; color: #b7d3de; font-size: 13px; line-height: 1.3; white-space: pre-line; font-weight: normal; }
+        #rookie-story-hint {
+            position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+            z-index: 20; pointer-events: none; box-sizing: border-box;
+            width: max-content; max-width: min(560px, 54vw);
+            padding: 9px 14px; color: #b7d3de;
+            font: normal 14px/1.4 'Courier New', monospace; text-align: center;
+            border: 2px solid transparent;
+            border-image: var(--px-notice-frame) 12 fill / 8px / 0 stretch;
+            overflow-wrap: anywhere; animation: quietIn .18s ease-out;
+        }
+        @media (max-width: 750px) { #rookie-story-hint { font-size: 12px; max-width: 54vw; } }
+        body.unmask-active #rookie-story-hint { visibility: hidden; }
         #rookie-story-hint[hidden], #end-report[hidden], #end-report-btn[hidden] { display: none !important; }
         /* End screen buttons use the same pixel-art frames as the rest of the UI.
            Do not use a border shorthand here: it resets the shared border-image. */
@@ -1635,12 +1646,12 @@
         Маржинальность:
         <div class="bar-container"><div id="margin-bar-fill"></div></div>
         <div id="quest-info">Цель: <span id="current-target">...</span></div>
-        <div id="rookie-story-hint" hidden></div>
         <div id="mole-quest-info"></div>
     </div>
     
     <div id="notification-container"></div>
     <div id="tutorial-container"></div>
+    <div id="rookie-story-hint" role="status" aria-live="polite" hidden></div>
 
     <!-- СЛОЙ КАБИНЕТА И ОБЩЕНИЯ С ПЕРСОНАЖЕМ -->
     <div id="ui-layer">
@@ -2224,7 +2235,17 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
     let statsWasActive = false;
     let rookieProgressKey = '';
     let rookieIdleMs = 0;
-    let lastRookieHint = '';
+    const ROOKIE_NOTICE_MS = 7500;
+    const ROOKIE_NOTICE_GAP_MS = 1200;
+    const rookieSeenHints = new Set();
+    let rookieActiveHint = null;
+    let rookieHintGapMs = 0;
+    function resetRookieHints() {
+        rookieProgressKey = ''; rookieIdleMs = 0;
+        rookieSeenHints.clear(); rookieActiveHint = null; rookieHintGapMs = 0;
+        const el = document.getElementById('rookie-story-hint');
+        if (el) { el.hidden = true; el.textContent = ''; }
+    }
     let endReportOpen = false;
     const ACTIVE_RUN_STATES = new Set(['world','dialogue','inventory','call_alert','outgoing_call','minigame','unmask_qte','cutscene_boris_escape']);
     function updateRunClock(now = performance.now()) {
@@ -2258,7 +2279,7 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
         if (storyState.veraHelpedBeer) noteFoundItem('corona');
         if (storyState.oreoAbilityUsed) noteFoundItem('oreo');
         if (storyState.unicornUsed) noteFoundItem('unicorn');
-        resetRunClock(); rookieProgressKey = ''; rookieIdleMs = 0;
+        resetRunClock(); resetRookieHints();
     }
     function recordMinigameResult(st, res) {
         const config = REPORT_MINIGAMES[st.type];
@@ -3517,7 +3538,7 @@ else if (gameState === 'end') {
         itemsGrid.innerHTML = '';
         cluesGrid.innerHTML = '';
 
-        document.getElementById('dossier-current-task').textContent = 'Текущее задание: ' + getQuestObjectiveText() + (storyState.maxStageNum >= 11 ? '\nПоймать крота — собрать и изучить улики.' : '');
+        updateDossierTask();
         document.getElementById('items-count').innerText = PLAYER_INVENTORY.items.length;
         document.getElementById('clues-count').innerText = PLAYER_INVENTORY.clues.length;
 
@@ -3722,7 +3743,7 @@ else if (gameState === 'end') {
         respectProgress = 50;
         marginProgress = 50;
         runStats = newRunStats(); resetRunClock();
-        rookieProgressKey = ''; rookieIdleMs = 0; lastRookieHint = '';
+        resetRookieHints();
         closeEndReport();
         cameraX = 255;
         selectedOptionIndex = 0;
@@ -3846,7 +3867,7 @@ else if (gameState === 'end') {
         gameMode = mode === 'rookie' ? 'rookie' : 'employee';
         document.getElementById('mode-select-box').style.display = 'none';
         document.getElementById('menu-box').style.display = 'block';
-        runStats = newRunStats(); resetRunClock(); rookieProgressKey = ""; rookieIdleMs = 0;
+        runStats = newRunStats(); resetRunClock(); resetRookieHints();
         clearGameSave(); updateModeUI(); activateGameWorld(); saveGameCheckpoint(); beginHrTutorial();
     }
     const TRAINING_VISUALS = {
@@ -7569,36 +7590,113 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         }
     }
 
+    // Compact HUD wording only. The dossier keeps the original full task descriptions.
+    function getCompactQuestObjectiveText() {
+        switch (storyState.phase) {
+            case '1': return "Получить сделку — директор по развитию";
+            case '2': return "Изучить ТЗ — ТС";
+            case '3': {
+                const names = {roclabs:'Пробоподготовка', lab:'Лаборатории', geology:'Геология', projects:'Проектирование', pal:'ПАЛ'};
+                const done = Object.values(storyState.techCollected).filter(Boolean).length;
+                const left = Object.keys(names).filter(k=>!storyState.techCollected[k]).map(k=>names[k]);
+                return `Тех. решения (${done}/5)` + (left.length ? ` — ${left.join(', ')}` : '');
+            }
+            case '4': {
+                const left = [];
+                if (!storyState.costDone.procurement) left.push('Закупки');
+                if (!storyState.costDone.logistics) left.push('Логистика, ВЭД');
+                if (!storyState.costDone.ts) left.push('ТС');
+                return (left.length ? `Себестоимость: ${left.join(', ')}. ` : '') + 'Согласовать ТКП — директор по продажам';
+            }
+            case '5_5': return "Согласовать ТКП — фин. директор";
+            case '6': return "Отправить оригинал ТКП — офис-менеджер";
+            case '7_wait': return `Ждать звонка — взаимодействия (${storyState.interactionsUntilCall})`;
+            case '8': return "Согласовать договор — юрист";
+            case '9_1': return "Распечатать договор — ПАЛ";
+            case '9_2': return "Повторно согласовать договор — юрист";
+            case '10': return "Отчитаться о проекте — зам. директора";
+            case '11_12': return (storyState.courierResolved ? '' : 'Курьер — вход в офис. ') + 'Выставить счёт — бухгалтерия';
+            case '13': return "Оформить заказ — закупки";
+            case '14': return "Решить проблему на таможне — ВЭД";
+            case '15': return "Получить ПО — IT";
+            case '16_17': return (storyState.hasPassport ? '' : 'Паспорт изделия — ТС. ') + 'Выписать УПД — бухгалтерия';
+            case '18_wait': return `Ждать подтверждения доставки — взаимодействия (${storyState.interactionsUntilCall})`;
+            case '19': return "Организовать ПНР — ТС";
+            case '20_wait': return `Ждать звонка после ПНР — взаимодействия (${storyState.interactionsUntilCall})`;
+            case '21': return "Закрыть сделку — гендиректор";
+            default: return getQuestObjectiveText();
+        }
+    }
+
     function getRookieHintProgressKey() {
         return [storyState.phase, dealProgress, ...Object.values(storyState.techCollected), ...Object.values(storyState.costDone), storyState.courierResolved, storyState.hasPassport, storyState.interactionsUntilCall].join('|');
     }
+    // Shared conditions for transient world notices and the full task in the dossier.
+    function getRookieHintCandidates() {
+        if (gameMode !== 'rookie' || !tutorialCompleted || typeof ROOKIE_STORY_HINTS === 'undefined') return [];
+        const p = storyState.phase, H = ROOKIE_STORY_HINTS, hints = [];
+        const add = (id, text) => { if (text) hints.push({id, text}); };
+        if (lives === 1 && !storyState.burnoutUsed && !PLAYER_INVENTORY.items.includes('burnout_cert') && !visitedRespect['side:hr_cert']) add('lowLife', H.lowLife);
+        if (p === '3') add('tech', H.tech);
+        else if (p === '4') {
+            if (![storyState.costDone.procurement, storyState.costDone.logistics, storyState.costDone.ts].every(Boolean)) add('cost', H.cost);
+            if (!storyState.costDone.eaeu) add('container', H.container);
+        } else if (['7_wait','18_wait','20_wait'].includes(p)) add('wait:'+p, H.wait);
+        else if (p === '11_12' && !storyState.courierResolved) add('courier', H.courier);
+        else if (p === '11_12') add('investigation', H.investigation);
+        else if (p === '15') add('it', H.it);
+        else if (p === '16_17' && !storyState.hasPassport) add('passport', H.passport);
+        else if (p === '21') add('finale', H.finale);
+        else if (storyState.maxStageNum >= 11 && storyState.maxStageNum <= 13) add('investigation', H.investigation);
+        if (rookieIdleMs >= 60000) add('stalled:'+getRookieHintProgressKey(), H.stalled);
+        if ((storyState.maxStageNum >= 14 && PLAYER_INVENTORY.clues.length < 3) || (storyState.maxStageNum >= 18 && PLAYER_INVENTORY.clues.length < 5)) add('fewClues', H.fewClues);
+        return hints;
+    }
+    function updateDossierTask() {
+        const el = document.getElementById('dossier-current-task');
+        if (!el) return;
+        const hints = getRookieHintCandidates();
+        const text = 'Текущее задание: ' + getQuestObjectiveText() + (storyState.maxStageNum >= 11 ? '\nПоймать крота — собрать и изучить улики.' : '')
+            + (hints.length ? '\n\nПодсказки:\n' + hints.map(h=>'• '+h.text).join('\n') : '');
+        if (el.textContent !== text) el.textContent = text;
+    }
     function updateRookieHint(elapsed = 0) {
         const el = document.getElementById('rookie-story-hint');
-        if (!el || typeof ROOKIE_STORY_HINTS === 'undefined') return;
+        if (!el) return;
         const key = getRookieHintProgressKey();
         if (key !== rookieProgressKey) { rookieProgressKey = key; rookieIdleMs = 0; }
         const enabled = gameMode === 'rookie' && tutorialCompleted && gameState === 'world' && !document.hidden;
-        if (enabled) rookieIdleMs += elapsed;
-        const hints = [];
-        if (enabled) {
-            const p = storyState.phase, H = ROOKIE_STORY_HINTS;
-            if (p === '3') hints.push(H.tech);
-            else if (p === '4' && !Object.values({a:storyState.costDone.procurement,b:storyState.costDone.logistics,c:storyState.costDone.ts}).every(Boolean)) hints.push(H.cost + (!storyState.costDone.eaeu ? ' ' + H.container : ''));
-            else if (p === '4' && !storyState.costDone.eaeu) hints.push(H.container);
-            else if (['7_wait','18_wait','20_wait'].includes(p)) hints.push(H.wait);
-            else if (p === '11_12' && !storyState.courierResolved) hints.push(H.courier);
-            else if (p === '11_12') hints.push(H.investigation);
-            else if (p === '15') hints.push(H.it);
-            else if (p === '16_17' && !storyState.hasPassport) hints.push(H.passport);
-            else if (p === '21') hints.push(H.finale);
-            else if (storyState.maxStageNum >= 11 && storyState.maxStageNum <= 13) hints.push(H.investigation);
-            if (lives === 1 && !storyState.burnoutUsed && !PLAYER_INVENTORY.items.includes('burnout_cert') && !visitedRespect['side:hr_cert']) hints.push(H.lowLife);
-            else if (rookieIdleMs >= 60000) hints.push(H.stalled + ' ' + getQuestObjectiveText());
-            else if ((storyState.maxStageNum >= 14 && PLAYER_INVENTORY.clues.length < 3) || (storyState.maxStageNum >= 18 && PLAYER_INVENTORY.clues.length < 5)) hints.push(H.fewClues);
+        const ms = Number.isFinite(elapsed) ? Math.max(0, elapsed) : 0;
+        if (enabled) rookieIdleMs += ms;
+        if (gameMode !== 'rookie' || !tutorialCompleted) {
+            rookieActiveHint = null; rookieHintGapMs = 0; el.hidden = true; return;
         }
-        const text = hints.join('\n');
-        if (lastRookieHint !== text || el.textContent !== text) { el.textContent = text; lastRookieHint = text; }
-        el.hidden = !text;
+        const hints = getRookieHintCandidates();
+        if (rookieActiveHint && !hints.some(h=>h.id===rookieActiveHint.id)) {
+            rookieActiveHint = null; rookieHintGapMs = ROOKIE_NOTICE_GAP_MS;
+        }
+        // Never stack another hint over the practical tutorial or an incoming-call screen.
+        if (!enabled || clueGuideVisible() || document.getElementById('tutorial-container')?.childElementCount) {
+            el.hidden = true; return;
+        }
+        if (rookieActiveHint) {
+            rookieActiveHint.remaining -= ms;
+            if (rookieActiveHint.remaining <= 0) {
+                rookieSeenHints.add(rookieActiveHint.id);
+                rookieActiveHint = null; rookieHintGapMs = ROOKIE_NOTICE_GAP_MS;
+                el.hidden = true; return;
+            }
+        } else {
+            rookieHintGapMs = Math.max(0, rookieHintGapMs - ms);
+            if (!rookieHintGapMs) {
+                const next = hints.find(h=>!rookieSeenHints.has(h.id));
+                if (next) rookieActiveHint = {...next, remaining:ROOKIE_NOTICE_MS};
+            }
+        }
+        if (!rookieActiveHint) { el.hidden = true; return; }
+        const text = 'Подсказка: ' + rookieActiveHint.text;
+        if (el.textContent !== text) el.textContent = text;
+        el.hidden = false;
     }
     function updateHUD() {
         let heartsHTML = "";
@@ -7614,10 +7712,9 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         document.getElementById('respect-bar-fill').style.width = Math.max(0, Math.min(100, respectProgress)) + '%';
         document.getElementById('margin-bar-fill').style.width = Math.max(0, Math.min(100, marginProgress)) + '%';
 
-        const target = getQuestObjectiveText();
-        document.getElementById('current-target').innerText = target;
+        document.getElementById('current-target').innerText = getCompactQuestObjectiveText();
         updateRookieHint();
-        document.getElementById('dossier-current-task').textContent = 'Текущее задание: ' + target + (storyState.maxStageNum >= 11 ? '\nПоймать крота — собрать и изучить улики.' : '');
+        updateDossierTask();
 
         const moleEl = document.getElementById('mole-quest-info');
         if (moleEl) {
@@ -7626,7 +7723,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 moleEl.style.display = 'block';
                 const studied = PLAYER_INVENTORY.clues.filter(id=>Object.hasOwn(clueAssignments,id)).length;
                 moleEl.style.color = '#ff9800';
-                moleEl.innerText = `🕵️ Поймать крота — досье [TAB]: улики ${cluesCount}/10 · изучено ${studied}/${cluesCount}`;
+                moleEl.innerText = `🕵️ Крот [TAB]: улики ${cluesCount}/10 · изучено ${studied}/${cluesCount}`;
             } else {
                 moleEl.style.display = 'none';
             }
