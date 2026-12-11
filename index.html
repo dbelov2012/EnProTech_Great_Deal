@@ -223,32 +223,26 @@
         #unmask-layer {
             display: none; justify-content: center; align-items: center;
             z-index: 185; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url('rooms/room_ceo.png') center / cover no-repeat, #333; user-select: none;
-            overflow: visible;
+            overflow: hidden;
         }
         #unmask-box {
             width: 520px; max-width: 94vw; padding: 18px 24px; text-align: center;
             display: flex; flex-direction: column; align-items: center; position: relative;
             overflow: visible; margin-top: 90px;
-            transform: scale(var(--unmask-scale, 1.12)); transform-origin: center;
+            transform: translateY(var(--unmask-shift, 0px)) scale(var(--unmask-scale, 1.12)); transform-origin: center;
         }
         #unmask-stage {
-            width: 440px; max-width: 100%; height: 310px;
+            width: 440px; max-width: 100%; height: 346px;
             background: transparent; border: none; box-shadow: none;
             position: relative; overflow: visible;
             display: flex; align-items: flex-end; justify-content: center;
             margin-bottom: 6px; cursor: pointer; z-index: 12;
         }
         #unmask-canvas {
-            width: 280px; height: 490px; display: block;
+            width: auto; height: var(--unmask-portrait-height, 540px); display: block;
             position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
             image-rendering: pixelated; image-rendering: crisp-edges;
             pointer-events: none;
-        }
-        #unmask-name-badge {
-            background: #fff; border: 3px solid #000; border-radius: 8px;
-            padding: 3px 14px; font-size: 14px; font-weight: bold;
-            margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-            position: relative; z-index: 15;
         }
         #unmask-shout {
             background: #f8f9fa; border: 2px dashed #444; border-radius: 8px;
@@ -387,7 +381,6 @@
             display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
         }
         #dossier-current-task { white-space: pre-line; font-size: 14px; line-height: 1.4; padding: 8px; border: 2px solid #000; border-radius: 6px; background: #f8f4e8; text-align: left; margin-bottom: 10px; }
-        .suspect-photo::after { content: ''; position: absolute; top: 0; right: 7px; width: 20px; height: 42px; background: url('ui/paperclip.png') center / contain no-repeat; image-rendering: pixelated; z-index: 1; pointer-events: none; }
         .suspect-photo img {
             position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
             object-position: center bottom; image-rendering: pixelated;
@@ -635,6 +628,769 @@
         .npc-exit-bubble.ambient-chat { background:#fffaf0; border-width:2px; font-size:14px; }
         .npc-exit-bubble.ambient-chat::after { background:#fffaf0; border-width:2px; }
         @media (max-width:750px) { .office-label {font-size:10px;padding:3px 5px} #door-interaction-hint,.tutorial-popup,#training-task,.notification {font-size:12px} }
+
+        /* ==================================================================
+           PIXEL ART UI THEME - office minimalism / corporate / graphite
+           Visual overrides only: original layout, event handlers, game state,
+           images, story and input handling remain unchanged. The SVG assets
+           below are embedded nine-slice frames with transparent pixel corners.
+           No clipping of portraits, no ornamental double borders, no shadows.
+           ================================================================== */
+        :root {
+            --px-light-face: #efede3; --px-light-edge: #494c43;
+            --px-light-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23494c43%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23efede3%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-corporate-face: #e9e9df; --px-corporate-edge: #34453e;
+            --px-corporate-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2334453e%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23e9e9df%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-paper-face: #f1eee0; --px-paper-edge: #948368;
+            --px-paper-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23948368%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23f1eee0%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-folder-face: #b9a17c; --px-folder-edge: #776344;
+            --px-folder-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23776344%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23b9a17c%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-inset-face: #dfded4; --px-inset-edge: #9a9c90;
+            --px-inset-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%239a9c90%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23dfded4%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-photo-face: #d7dbd1; --px-photo-edge: #737e73;
+            --px-photo-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23737e73%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23d7dbd1%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-dark-face: #343b35; --px-dark-edge: #798578;
+            --px-dark-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23798578%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23343b35%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-quest-face: #393226; --px-quest-edge: #c5a45d;
+            --px-quest-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23c5a45d%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23393226%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-notice-face: #303632; --px-notice-edge: #7e887b;
+            --px-notice-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%237e887b%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23303632%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-warning-face: #f4e4b7; --px-warning-edge: #aa873d;
+            --px-warning-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23aa873d%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23f4e4b7%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-slot-face: #e1ded1; --px-slot-edge: #a09b8b;
+            --px-slot-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23a09b8b%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23e1ded1%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-badge-face: #526b60; --px-badge-edge: #34453e;
+            --px-badge-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2334453e%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23526b60%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-green-face: #4da746; --px-green-edge: #28582a;
+            --px-green-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2328582a%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%234da746%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3Cpath%20fill%3D%22%239bd184%22%20d%3D%22M10%202H26V4H10ZM7%205H10V7H7ZM4%208H7V10H4ZM2%2011H4V25H2Z%22%2F%3E%3Cpath%20fill%3D%22%23357a34%22%20d%3D%22M10%2032H26V34H10ZM26%2029H29V31H26ZM29%2026H32V28H29ZM32%2011H34V25H32Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-blue-face: #528fbe; --px-blue-edge: #30516e;
+            --px-blue-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2330516e%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23528fbe%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3Cpath%20fill%3D%22%2399c4e5%22%20d%3D%22M10%202H26V4H10ZM7%205H10V7H7ZM4%208H7V10H4ZM2%2011H4V25H2Z%22%2F%3E%3Cpath%20fill%3D%22%23376d98%22%20d%3D%22M10%2032H26V34H10ZM26%2029H29V31H26ZM29%2026H32V28H29ZM32%2011H34V25H32Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-gold-face: #e0bd54; --px-gold-edge: #927322;
+            --px-gold-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23927322%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23e0bd54%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3Cpath%20fill%3D%22%23ffdf83%22%20d%3D%22M10%202H26V4H10ZM7%205H10V7H7ZM4%208H7V10H4ZM2%2011H4V25H2Z%22%2F%3E%3Cpath%20fill%3D%22%23b99a39%22%20d%3D%22M10%2032H26V34H10ZM26%2029H29V31H26ZM29%2026H32V28H29ZM32%2011H34V25H32Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-red-face: #bc5147; --px-red-edge: #77312c;
+            --px-red-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2377312c%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23bc5147%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3Cpath%20fill%3D%22%23df8876%22%20d%3D%22M10%202H26V4H10ZM7%205H10V7H7ZM4%208H7V10H4ZM2%2011H4V25H2Z%22%2F%3E%3Cpath%20fill%3D%22%23973f36%22%20d%3D%22M10%2032H26V34H10ZM26%2029H29V31H26ZM29%2026H32V28H29ZM32%2011H34V25H32Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-neutral-face: #d5d3c8; --px-neutral-edge: #837f74;
+            --px-neutral-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23837f74%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23d5d3c8%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3Cpath%20fill%3D%22%23f5f2e9%22%20d%3D%22M10%202H26V4H10ZM7%205H10V7H7ZM4%208H7V10H4ZM2%2011H4V25H2Z%22%2F%3E%3Cpath%20fill%3D%22%23aaa79a%22%20d%3D%22M10%2032H26V34H10ZM26%2029H29V31H26ZM29%2026H32V28H29ZM32%2011H34V25H32Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-assigned-face: #cbdcc3; --px-assigned-edge: #67815e;
+            --px-assigned-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2236%22%20viewBox%3D%220%200%2036%2036%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2367815e%22%20d%3D%22M9%200H27V3H30V6H33V9H36V27H33V30H30V33H27V36H9V33H6V30H3V27H0V9H3V6H6V3H9Z%22%2F%3E%3Cpath%20fill%3D%22%23cbdcc3%22%20d%3D%22M10%202H26V5H29V8H32V11H34V25H32V28H29V31H26V34H10V31H7V28H4V25H2V11H4V8H7V5H10Z%22%2F%3E%3Cpath%20fill%3D%22%23eff6e7%22%20d%3D%22M10%202H26V4H10ZM7%205H10V7H7ZM4%208H7V10H4ZM2%2011H4V25H2Z%22%2F%3E%3Cpath%20fill%3D%22%23a2b89a%22%20d%3D%22M10%2032H26V34H10ZM26%2029H29V31H26ZM29%2026H32V28H29ZM32%2011H34V25H32Z%22%2F%3E%3C%2Fsvg%3E");
+        }
+        #npc-dialogue-row,
+        #player-response-box,
+        #object-inspection,
+        .clue-hr-row,
+        .clue-hr-response,
+        #end-epilogue-text,
+        #unmask-box {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 13px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #room-badge,
+        #clue-guide-title {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 11px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #speaker-name-plate,
+        #clue-hr-name {
+            background-color: transparent !important; color: #f8f6ec;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-badge-frame) 12 fill / 11px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #avatar-window,
+        .clue-hr-portrait {
+            background: #d7dbd1; border-color: #494c43; border-radius: 0;
+        }
+        #question-text,
+        #clue-guide-text,
+        #object-inspection p,
+        #response-prompt,
+        .clue-hr-preview-label {
+            color: #393c34;
+        }
+        #object-inspection img,
+        #object-inspection canvas,
+        .clue-hr-image-wrap,
+        #zoom-img-wrap {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-photo-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #splash-box,
+        #menu-box,
+        #mode-select-box,
+        #pause-box,
+        #phone-box,
+        #minigame-box {
+            background-color: transparent !important; color: #343b35;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-corporate-frame) 12 fill / 13px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #menu-audio-panel,
+        .pause-volume-panel {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 11px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #menu-box {
+            --px-pad-x: 30px; --px-pad-y: 30px; max-width: calc(100vw - 24px);
+        }
+        #splash-box {
+            --px-pad-x: 45px; --px-pad-y: 35px; max-width: min(520px, calc(100vw - 24px));
+        }
+        #mode-select-box {
+            --px-pad-x: 24px; --px-pad-y: 24px;
+        }
+        #pause-box {
+            --px-pad-x: 36px; --px-pad-y: 32px;
+        }
+        #splash-box h1,
+        #menu-box h1,
+        #mode-select-box h2,
+        #pause-main-content h1,
+        #pause-confirm-content h2 {
+            background: #526b60; color: #f7f5ea;
+            margin: calc(-1 * var(--px-pad-y)) calc(-1 * var(--px-pad-x)) 18px;
+            padding: 16px 18px 14px; border-bottom: 3px solid #34453e;
+            text-align: center;
+        }
+        #menu-box h1,
+        #splash-box h1,
+        #mode-select-box h2 {
+            position: relative;
+        }
+        #menu-box h1::before,
+        #splash-box h1::before,
+        #mode-select-box h2::before {
+            content: ''; position: absolute; width: 4px; height: 15px; background: #bc5147; left: 10px; top: 50%; transform: translateY(-50%);
+        }
+        #pause-confirm-content h2 {
+            border-bottom-color: #bc5147;
+        }
+        #splash-box p,
+        #menu-box p,
+        #save-summary,
+        .pause-vol-title,
+        .pause-vol-row,
+        .menu-vol-row {
+            color: #4a514b;
+        }
+        #phone-box {
+            max-width: calc(100vw - 24px);
+        }
+        #phone-box > div:nth-child(2) {
+            background: #526b60; color: #f7f5ea; border-bottom: 2px solid #34453e; padding: 7px 10px; font-weight: bold;
+        }
+        #phone-caller {
+            color: #343b35;
+        }
+        #pause-confirm-text {
+            background-color: transparent !important; color: #4e3e1b;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-warning-frame) 12 fill / 11px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #minigame-header {
+            background: #526b60; color: #f7f5ea; padding: 10px 12px; border-bottom: 3px solid #34453e;
+        }
+        #minigame-title {
+            color: #f7f5ea;
+        }
+        #minigame-lives {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #minigame-intro-panel,
+        #minigame-result-panel,
+        #unmask-shout {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 11px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #minigame-intro-title,
+        #minigame-rules,
+        #minigame-result-text,
+        #unmask-instruction {
+            color: #393c34;
+        }
+        #minigame-canvas {
+            border: 3px solid #494c43; border-radius: 0; box-shadow: none;
+        }
+        .mg-illustration,
+        #training-visual svg rect[rx] {
+            border-radius: 0; rx: 0;
+        }
+        #unmask-bar-wrap {
+            background: #343b35; border: 3px solid #494c43; border-radius: 0; box-shadow: none;
+        }
+        #inventory-box {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-folder-frame) 12 fill / 13px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        .dossier-page,
+        #inventory-zoom-box {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-paper-frame) 12 fill / 13px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #inventory-detail,
+        #zoom-desc,
+        #dossier-current-task {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #inventory-box h2 {
+            color: #494638; border-bottom-color: #948368;
+        }
+        #inventory-box h3,
+        #inventory-detail-title,
+        #zoom-title,
+        #zoom-source,
+        #dossier-progress,
+        .dossier-nav-hint,
+        #hypothesis-note,
+        .suspect-role,
+        .suspect-clue-ids {
+            color: #514e43;
+        }
+        .slot,
+        .suspect-card {
+            background-color: transparent !important; color: #6f7067;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-slot-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        .slot.filled {
+            background-color: transparent !important; color: #343b35;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-inset-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        .suspect-photo {
+            background-color: transparent !important; color: #343b35;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-photo-frame) 12 fill / 8px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        .slot.filled:hover,
+        .slot.active-slot,
+        .suspect-card.active-suspect {
+            background-color: transparent !important; color: #4e3e1b;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-gold-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; transform: none;
+        }
+        .suspect-card:hover:not(.active-suspect) {
+            background-color: transparent !important; color: #343b35;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        .clue-note {
+            background-color: transparent !important; color: #343b35;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 6px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        .dossier-empty {
+            border: 2px solid #a09b8b; background: #efede3; color: #514e43; border-radius: 0;
+        }
+        .suspect-count {
+            color: #8c2525;
+        }
+        #zoom-status-badge {
+            border: 2px solid #494c43; border-radius: 0; box-shadow: none;
+        }
+        .guide-note {
+            background-color: transparent !important; color: #4e3e1b;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-warning-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; 
+        }
+        #inventory-box .guide-clue {
+            outline: 2px solid #927322; outline-offset: 1px;
+        }
+        #top-hud,
+        #stats-hud {
+            background-color: transparent !important; color: #f2f1e7;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-dark-frame) 12 fill / 11px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; text-shadow: none;
+        }
+        #pause-btn,
+        #inventory-btn,
+        .life-icon {
+            image-rendering: pixelated;
+        }
+        .bar-container {
+            background: #202820; border-color: #849084; border-radius: 0;
+        }
+        #progress-bar-fill {
+            background: #4da746;
+        }
+        #respect-bar-fill {
+            background: #528fbe;
+        }
+        #margin-bar-fill {
+            background: #d3a24b;
+        }
+        #quest-info {
+            color: #f3d37e;
+        }
+        #mole-quest-info {
+            border-top: 1px solid #849084; color: #e2b663;
+        }
+        .notification,
+        .tutorial-popup,
+        #door-interaction-hint,
+        #object-interaction-hint,
+        .office-label {
+            background-color: transparent !important; color: #e7e9e0;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-notice-frame) 12 fill / 8px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; border-width: 2px; text-shadow: none;
+        }
+        .notification.quest,
+        .tutorial-popup.quest,
+        .office-label.goal,
+        #training-task {
+            background-color: transparent !important; color: #f3d37e;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-quest-frame) 12 fill / 8px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; border-width: 2px;
+        }
+        #door-interaction-hint .door-row + .door-row {
+            border-color: #798578;
+        }
+        #door-interaction-hint .door-goal {
+            background: #393226; border-left-color: #d3a24b; color: #f3d37e;
+        }
+        #door-interaction-hint .door-goal small {
+            color: #f3d37e;
+        }
+        body.training-stats #top-hud,
+        body.training-stats #stats-hud {
+            outline: 3px solid #e0bd54; box-shadow: none;
+        }
+        .npc-exit-bubble,
+        .npc-exit-bubble.ambient-chat {
+            background-color: transparent !important; color: #393c34;
+            border-style: solid; border-color: transparent; border-radius: 0;
+            border-image: var(--px-light-frame) 12 fill / 10px / 0 stretch;
+            background-clip: padding-box; box-shadow: none; border-width: 3px;
+        }
+        .npc-exit-bubble::after,
+        .npc-exit-bubble.ambient-chat::after {
+            width: 15px; height: 12px; bottom: -11px; left: var(--tail-x);
+            border: 0; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2015%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23494c43%22%20d%3D%22M0%200H15V4H12V7H9V10H6V7H3V4H0Z%22%2F%3E%3Cpath%20fill%3D%22%23efede3%22%20d%3D%22M2%200H13V2H10V5H7V5H5V2H2Z%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+            transform: translateX(-50%);
+        }
+        #end-img {
+            border: 6px solid #798578; border-radius: 0; box-shadow: none;
+        }
+        #end-title {
+            text-shadow: none;
+        }
+        button,
+        #splash-prompt {
+            --px-btn-face: var(--px-neutral-face); --px-btn-frame: var(--px-v1-neutral-frame); --px-btn-ink: #393a34;
+        }
+        #start-btn,
+        #resume-btn,
+        #confirm-continue-btn,
+        #answer-call-btn,
+        #minigame-action-btn.btn-start,
+        #unmask-action-btn.btn-done,
+        #splash-prompt {
+            --px-btn-face: var(--px-green-face); --px-btn-frame: var(--px-v1-green-frame); --px-btn-ink: #fffdf1;
+        }
+        #continue-game-btn,
+        #screenshot-btn,
+        #minigame-action-btn.btn-continue,
+        .btn.side-action-btn,
+        .btn.item-special-btn,
+        .btn.ability-btn,
+        #pause-mode-btn,
+        #show-other-suspects {
+            --px-btn-face: var(--px-blue-face); --px-btn-frame: var(--px-v1-blue-frame); --px-btn-ink: #fffdf1;
+        }
+        #pause-restart-btn,
+        #confirm-restart-btn,
+        #restart-btn,
+        #exit-btn,
+        .exit-inv-btn,
+        #mode-select-box .btn:last-child {
+            --px-btn-face: var(--px-red-face); --px-btn-frame: var(--px-v1-red-frame); --px-btn-ink: #fffdf1;
+        }
+        #minigame-action-btn,
+        #unmask-action-btn {
+            --px-btn-face: var(--px-gold-face); --px-btn-frame: var(--px-v1-gold-frame); --px-btn-ink: #4e3e1b;
+        }
+        #menu-box.has-save #start-btn {
+            --px-btn-face: var(--px-neutral-face); --px-btn-frame: var(--px-v1-neutral-frame); --px-btn-ink: #393a34;
+        }
+        .hypothesis-option.is-assigned {
+            --px-btn-face: var(--px-assigned-face); --px-btn-frame: var(--px-v1-assigned-frame); --px-btn-ink: #334b31;
+        }
+        button.selected,
+        button.menu-selected,
+        button.pause-selected,
+        button.keyboard-focus {
+            --px-btn-face: var(--px-gold-face) !important; --px-btn-frame: var(--px-v1-gold-frame) !important; --px-btn-ink: #4e3e1b !important;
+        }
+        :is(button,
+        #splash-prompt),
+        :is(button,
+        #splash-prompt):hover,
+        :is(button,
+        #splash-prompt):focus-visible,
+        #pause-restart-btn.pause-selected,
+        #confirm-restart-btn.pause-selected,
+        #menu-box .menu-selected {
+            background-color: transparent !important; color: var(--px-btn-ink) !important;
+            border-style: solid; border-color: transparent !important; border-radius: 0;
+            border-image: var(--px-btn-frame) 8 fill / 6px / 0 stretch;
+            background-clip: padding-box; box-shadow: none !important;
+            transition: filter .10s ease, transform .08s ease;
+        }
+        button:hover {
+            filter: brightness(1.045); transform: none !important;
+        }
+        button:active {
+            transform: translateY(2px) !important; filter: brightness(.95);
+        }
+        button.selected,
+        button.pause-selected,
+        button.keyboard-focus,
+        #menu-box .menu-selected,
+        #zoom-close-btn.keyboard-focus,
+        #show-other-suspects.keyboard-focus {
+            outline: none; transform: none; box-shadow: none !important;
+        }
+        button:focus-visible,
+        #menu-box .menu-selected:focus-visible,
+        #zoom-close-btn.keyboard-focus:focus-visible,
+        #show-other-suspects.keyboard-focus:focus-visible {
+            outline: 2px solid #927322; outline-offset: 2px;
+        }
+        .pause-vol-row.pause-selected {
+            background: #e0bd54 !important; color: #4e3e1b !important; box-shadow: none !important; border-radius: 0; transform: none;
+        }
+        button:disabled {
+            filter: saturate(.55); cursor: default; opacity: .7;
+        }
+        .vol-slider {
+            appearance: none; -webkit-appearance: none; background: transparent; min-width: 0; height: 20px;
+        }
+        .vol-slider::-webkit-slider-runnable-track {
+            height: 9px; background: #a7b2a5; border: 2px solid #526b60; border-radius: 0;
+        }
+        .vol-slider::-webkit-slider-thumb {
+            appearance: none; -webkit-appearance: none; margin-top: -6px; width: 13px; height: 17px; background: #526b60; border: 2px solid #34453e; box-shadow: inset 0 2px 0 #91aa97; border-radius: 0;
+        }
+        .vol-slider::-moz-range-track {
+            height: 5px; background: #a7b2a5; border: 2px solid #526b60; border-radius: 0;
+        }
+        .vol-slider::-moz-range-thumb {
+            width: 9px; height: 13px; background: #526b60; border: 2px solid #34453e; box-shadow: inset 0 2px 0 #91aa97; border-radius: 0;
+        }
+        .vol-slider:focus-visible {
+            outline: 2px solid #927322; outline-offset: 2px;
+        }
+        #speech-window,
+        #player-response-box,
+        #inventory-box,
+        #inventory-zoom-box,
+        #inventory-detail,
+        #suspects-grid,
+        #hypothesis-list,
+        #pause-box,
+        #minigame-box {
+            scrollbar-color: #798578 #dfded4;
+        }
+        @media (max-height: 700px) {
+            #menu-box.has-save { --px-pad-x: 24px; --px-pad-y: 18px; }
+            #menu-box.has-save h1 { padding-top: 10px; padding-bottom: 10px; margin-bottom: 12px; }
+        }
+        @media (max-width: 600px) {
+            #menu-box h1, #splash-box h1, #mode-select-box h2 { font-size: 19px; }
+            #splash-box { --px-pad-x: 22px; --px-pad-y: 20px; padding: 20px 22px; }
+        }
+
+        /* PIXEL UI v2: common frame face, larger steps, and feedback fixes. */
+        :root { --px-cut-small: polygon(6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px, calc(100% - 2px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 2px), calc(100% - 6px) calc(100% - 2px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 2px), 4px calc(100% - 2px), 4px calc(100% - 4px), 2px calc(100% - 4px), 2px calc(100% - 6px), 0 calc(100% - 6px), 0 6px, 2px 6px, 2px 4px, 4px 4px, 4px 2px, 6px 2px); --px-cut-large: polygon(9px 0, calc(100% - 9px) 0, calc(100% - 9px) 3px, calc(100% - 6px) 3px, calc(100% - 6px) 6px, calc(100% - 3px) 6px, calc(100% - 3px) 9px, 100% 9px, 100% calc(100% - 9px), calc(100% - 3px) calc(100% - 9px), calc(100% - 3px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) calc(100% - 3px), calc(100% - 9px) calc(100% - 3px), calc(100% - 9px) 100%, 9px 100%, 9px calc(100% - 3px), 6px calc(100% - 3px), 6px calc(100% - 6px), 3px calc(100% - 6px), 3px calc(100% - 9px), 0 calc(100% - 9px), 0 9px, 3px 9px, 3px 6px, 6px 6px, 6px 3px, 9px 3px); }
+        /* Header bars are inside the frame; no square colored corners protrude. */
+        #splash-box h1, #menu-box h1, #mode-select-box h2,
+        #pause-main-content h1, #pause-confirm-content h2, #phone-heading {
+            clip-path: polygon(7px 0, calc(100% - 7px) 0, calc(100% - 7px) 3px, calc(100% - 4px) 3px, calc(100% - 4px) 6px, 100% 6px, 100% 100%, 0 100%, 0 6px, 4px 6px, 4px 3px, 7px 3px);
+        }
+        /* Frame paints outside the original 4px layout border, but the portrait stays inside its actual column. */
+        #avatar-window, .clue-hr-portrait { background: transparent; }
+        #avatar-window::before, .clue-hr-portrait::before {
+            content: ''; position: absolute; inset: 0; background: #d7dbd1;
+            clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px), 0 6px, 3px 6px, 3px 3px, 6px 3px);
+            pointer-events: none;
+        }
+        #speaker-avatar { width: 100%; left: 0; right: 0; bottom: 0; transform: none; }
+        #speaker-name-plate, #clue-hr-name { width: max-content; }
+        /* Dossier grows by 10% at normal desktop sizes; viewport limits prevent clipping. */
+        #inventory-box { zoom: 1.1; max-width: 89vw; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+        #dossier-spread { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+        #dossier-spread .dossier-page { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-color: #798578 #dfded4; }
+        #inventory-box > .exit-inv-btn { flex: 0 0 auto; }
+        #inventory-box .slot { max-height: clamp(54px, calc(15vh - 38px), 76px); }
+        #inventory-detail { height: clamp(75px, calc(100vh - 690px), 150px); }
+        #inventory-layer[style*="display: flex"] ~ #fullscreen-btn { z-index: 149; }
+        /* Keep the stats panel behind dialog text and answers; the HR stats highlight remains on top. */
+        body:has(#ui-layer[style*="display: flex"]):not(.training-stats) #stats-hud { z-index: 9; pointer-events: none; }
+        #inventory-zoom-box { zoom: 1.1; max-width: 88vw; max-height: 86vh; }
+        .dossier-empty { background: transparent; border-color: transparent; border-image: var(--px-slot-frame) 12 fill / 10px / 0 stretch; }
+        #zoom-status-badge, .pause-vol-row.pause-selected { clip-path: var(--px-cut-small); }
+        #inventory-box .guide-clue { filter: brightness(1.05); }
+        /* Object illustrations: border and picture use complementary stepped shapes. */
+        #object-inspection .object-image-frame {
+            width: min(600px, 100%, 68vh); box-sizing: border-box; margin: 0 auto 10px;
+            padding: 3px; background: var(--px-photo-edge); clip-path: var(--px-cut-large);
+        }
+        #object-inspection .object-image-frame > :is(img, canvas) {
+            display: block; width: 100%; height: auto; aspect-ratio: auto; margin: 0;
+            border: 0; border-image: none; background: transparent !important; clip-path: var(--px-cut-small);
+            object-fit: contain; image-rendering: pixelated;
+        }
+        /* The caller window is steady; only the new pixel handset moves. */
+        #phone-box { animation: none; width: 440px; padding: 22px 26px 26px; max-width: calc(100vw - 24px); }
+        #phone-heading { background: #526b60; color: #f7f5ea; font-weight: bold; font-size: 17px;
+            border-bottom: 3px solid #34453e; padding: 13px 10px;
+            margin: -22px -26px 16px; }
+        #phone-box > div:nth-child(2) { background: transparent; color: inherit; border: 0; padding: 0; }
+        #phone-icon { width: 52px; height: 52px; margin: 0 auto 8px; animation: ringIcon 0.45s steps(2,end) infinite alternate; }
+        #phone-icon svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+        #phone-caller { font-size: 24px; margin: 4px 0 16px; }
+        @keyframes ringIcon { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
+        @media (prefers-reduced-motion: reduce) { #phone-icon { animation: none; } }
+        @media (max-height: 650px) {
+            #inventory-box .slot-img { width: 27px; height: 27px; margin-bottom: 1px; }
+            #inventory-box .slot-icon { font-size: 20px; margin-bottom: 1px; }
+            #inventory-box .slot-label { font-size: 11px; }
+            #inventory-box .slot { padding: 3px; }
+        }
+        @media (max-width: 650px) {
+            #inventory-box { zoom: 1; max-width: 98vw; max-height: 97vh; }
+            #inventory-zoom-box { zoom: 1; max-width: 94vw; max-height: 92vh; }
+            #dossier-spread { grid-template-rows: auto; overflow-y: auto; }
+            #dossier-spread .dossier-page { overflow: visible; }
+        }
+        /* PIXEL UI v3: v1 silhouettes on large windows/buttons; v2 small frames. */
+        :root {
+            --px-v1-light-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23494c43%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23efede3%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-corporate-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2334453e%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23e9e9df%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-folder-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23776344%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23b9a17c%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-paper-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23948368%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23f1eee0%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-green-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2328582a%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%234da746%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3Cpath%20fill%3D%22%239bd184%22%20d%3D%22M7%203H17V5H7ZM5%205H7V7H5ZM3%207H5V17H3Z%22%2F%3E%3Cpath%20fill%3D%22%23357a34%22%20d%3D%22M7%2019H17V21H7ZM17%2017H19V19H17ZM19%207H21V17H19Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-blue-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2330516e%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23528fbe%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3Cpath%20fill%3D%22%2399c4e5%22%20d%3D%22M7%203H17V5H7ZM5%205H7V7H5ZM3%207H5V17H3Z%22%2F%3E%3Cpath%20fill%3D%22%23376d98%22%20d%3D%22M7%2019H17V21H7ZM17%2017H19V19H17ZM19%207H21V17H19Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-gold-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23927322%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23e0bd54%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3Cpath%20fill%3D%22%23ffdf83%22%20d%3D%22M7%203H17V5H7ZM5%205H7V7H5ZM3%207H5V17H3Z%22%2F%3E%3Cpath%20fill%3D%22%23b99a39%22%20d%3D%22M7%2019H17V21H7ZM17%2017H19V19H17ZM19%207H21V17H19Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-red-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2377312c%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23bc5147%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3Cpath%20fill%3D%22%23df8876%22%20d%3D%22M7%203H17V5H7ZM5%205H7V7H5ZM3%207H5V17H3Z%22%2F%3E%3Cpath%20fill%3D%22%23973f36%22%20d%3D%22M7%2019H17V21H7ZM17%2017H19V19H17ZM19%207H21V17H19Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-neutral-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23837f74%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23d5d3c8%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3Cpath%20fill%3D%22%23f5f2e9%22%20d%3D%22M7%203H17V5H7ZM5%205H7V7H5ZM3%207H5V17H3Z%22%2F%3E%3Cpath%20fill%3D%22%23aaa79a%22%20d%3D%22M7%2019H17V21H7ZM17%2017H19V19H17ZM19%207H21V17H19Z%22%2F%3E%3C%2Fsvg%3E");
+            --px-v1-assigned-frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%2367815e%22%20d%3D%22M6%200H18V2H20V4H22V6H24V18H22V20H20V22H18V24H6V22H4V20H2V18H0V6H2V4H4V2H6Z%22%2F%3E%3Cpath%20fill%3D%22%23cbdcc3%22%20d%3D%22M7%203H17V5H19V7H21V17H19V19H17V21H7V19H5V17H3V7H5V5H7Z%22%2F%3E%3Cpath%20fill%3D%22%23eff6e7%22%20d%3D%22M7%203H17V5H7ZM5%205H7V7H5ZM3%207H5V17H3Z%22%2F%3E%3Cpath%20fill%3D%22%23a2b89a%22%20d%3D%22M7%2019H17V21H7ZM17%2017H19V19H17ZM19%207H21V17H19Z%22%2F%3E%3C%2Fsvg%3E");
+        }
+        #npc-dialogue-row, #player-response-box, #object-inspection,
+        .clue-hr-row, .clue-hr-response, #end-epilogue-text, #unmask-box,
+        #minigame-intro-panel, #minigame-result-panel {
+            border-image: var(--px-v1-light-frame) 8 fill / 8px / 0 stretch;
+        }
+        #splash-box, #menu-box, #mode-select-box, #pause-box, #phone-box, #minigame-box {
+            border-image: var(--px-v1-corporate-frame) 8 fill / 8px / 0 stretch;
+        }
+        #inventory-box {
+            border-image: var(--px-v1-folder-frame) 8 fill / 8px / 0 stretch;
+        }
+        .dossier-page, #inventory-zoom-box {
+            border-image: var(--px-v1-paper-frame) 8 fill / 8px / 0 stretch;
+        }
+        /* Headers already sit inside the 4px layout border. Match the smaller inner corner. */
+        #splash-box h1, #menu-box h1, #mode-select-box h2,
+        #pause-main-content h1, #pause-confirm-content h2, #phone-heading {
+            clip-path: polygon(3px 0, calc(100% - 3px) 0, calc(100% - 3px) 1px,
+                calc(100% - 1px) 1px, calc(100% - 1px) 3px, 100% 3px,
+                100% 100%, 0 100%, 0 3px, 1px 3px, 1px 1px, 3px 1px);
+        }
+        /* The v1 outer artwork has a 3px straight edge, while the original row
+           reserves a 4px layout border. Extend the portrait background and image
+           by exactly this difference, never over the vertical divider. The
+           inner left corner is a 4px two-step cut. Keep the head un-clipped. */
+        #avatar-window, .clue-hr-portrait { background: transparent; overflow: visible; }
+        #avatar-window::before, .clue-hr-portrait::before {
+            inset: -1px 0 -1px -1px;
+            clip-path: polygon(4px 0, 100% 0, 100% 100%, 4px 100%,
+                4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px),
+                0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px);
+        }
+        #speaker-avatar, #clue-hr-avatar {
+            left: -1px; right: auto; width: calc(100% + 1px);
+            bottom: 0; height: auto; max-height: none;
+            object-fit: contain; object-position: bottom center;
+        }
+        /* Keep status badges rectangular and let their existing inline colors show. */
+        #zoom-status-badge {
+            clip-path: none; border-image: none; border: 2px solid #494c43;
+            border-radius: 0;
+        }
+        /* Only the button frame variables/geometry change. State selectors keep
+           their existing priorities and colors; fill and edge remain one image. */
+        /* PIXEL UI v4: paperclip attached to the outer suspect card.
+           The original 100x200 PNG has transparent margins. Its visible
+           silhouette extends about 42% above the card's upper edge. */
+        #suspects-grid:has(> .suspect-card) {
+            padding-top: 40px;
+            row-gap: 43px;
+        }
+        .suspect-card {
+            position: relative;
+            overflow: visible;
+            scroll-margin-top: 40px;
+        }
+        .suspect-card::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            right: 7%;
+            width: min(36%, 64px);
+            aspect-ratio: 1 / 2;
+            transform: translateY(-45%);
+            background: url('ui/paperclip.png') center / contain no-repeat;
+            image-rendering: pixelated;
+            z-index: 2;
+            pointer-events: none;
+        }
+        /* PIXEL UI v5: one stable layout for all ten unmask frames.
+           The freed name-plate space belongs to the portrait. The final
+           reveal reuses the shout row instead of adding another element. */
+        #unmask-stage, #unmask-shout, #unmask-action-btn { flex-shrink: 0; }
+        #unmask-shout.is-revealed {
+            border-image: var(--px-v1-gold-frame) 8 fill / 8px / 0 stretch;
+            color: #77312c;
+        }
+        /* End PIXEL ART UI THEME */
+        /* Сюжетные подсказки и отдельный информационный экран итогов. */
+        #rookie-story-hint { margin-top: 6px; color: #b7d3de; font-size: 13px; line-height: 1.3; white-space: pre-line; font-weight: normal; }
+        #rookie-story-hint[hidden], #end-report[hidden], #end-report-btn[hidden] { display: none !important; }
+        /* End screen buttons use the same pixel-art frames as the rest of the UI.
+           Do not use a border shorthand here: it resets the shared border-image. */
+        #end-buttons { flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 100%; }
+        #end-report-btn {
+            --px-btn-face: var(--px-green-face);
+            --px-btn-frame: var(--px-v1-green-frame);
+            --px-btn-ink: #fffdf1;
+            padding: 12px 26px; font-size: 17px; font-weight: bold;
+            font-family: inherit; border-width: 3px; cursor: pointer;
+        }
+        #end-report-btn, #report-back-btn {
+            border-image: var(--px-btn-frame) 8 fill / 6px / 0 stretch;
+        }
+        /* The pixel-art frame is enough; avoid a second browser focus rectangle.
+           End-screen arrow-key selection still uses the shared gold frame. */
+        #end-layer button:focus, #end-layer button:focus-visible {
+            outline: none;
+            outline-offset: 0;
+        }
+        #report-back-btn:focus-visible { filter: brightness(1.08); }
+        #end-layer.report-open > :not(#end-report) { display: none !important; }
+        /* Employee report: the same open cardboard folder and paper pages as the dossier. */
+        #end-report {
+            box-sizing: border-box; width: min(1050px, 94vw);
+            max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+            padding: 16px; color: #393c34; text-align: left;
+            background: transparent; border: 4px solid transparent;
+            border-image: var(--px-v1-folder-frame) 8 fill / 8px / 0 stretch;
+            scrollbar-color: #798578 #dfded4;
+        }
+        #end-report h2 {
+            margin: 0 0 6px; color: #494638; text-align: center;
+            font-size: 22px; line-height: 1.2; overflow-wrap: anywhere;
+        }
+        #report-epilogue {
+            margin: 0 0 14px; color: #334b31; font-size: 15px;
+            font-weight: bold; text-align: center; overflow-wrap: anywhere;
+        }
+        #report-body {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+            gap: 7px; align-items: stretch;
+        }
+        #report-body > .dossier-page { padding: 14px; }
+        #report-body .report-section + .report-section {
+            margin-top: 16px; padding-top: 10px; border-top: 2px solid #948368;
+        }
+        #report-body h3 {
+            font-size: 16px; line-height: 1.25; margin: 0 0 9px;
+            color: #514e43;
+        }
+        .report-row {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 10px; padding: 5px 0; font-size: 14px; line-height: 1.4;
+            border-bottom: 1px solid #d5ccba;
+        }
+        .report-row:last-child { border-bottom: 0; }
+        .report-row span, .report-row strong { min-width: 0; overflow-wrap: anywhere; }
+        .report-row strong { text-align: right; color: #393c34; }
+        .report-summary {
+            display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px;
+        }
+        .report-summary .report-row {
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; gap: 6px; padding: 10px 4px; text-align: center;
+            border: 2px solid transparent;
+            border-image: var(--px-slot-frame) 12 fill / 10px / 0 stretch;
+        }
+        .report-summary .report-row strong { font-size: 21px; line-height: 1.1; text-align: center; }
+        .report-games .report-row { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); }
+        .report-investigation .report-row {
+            display: flex; flex-direction: column; gap: 6px; padding: 10px;
+            border: 2px solid transparent;
+            border-image: var(--px-light-frame) 12 fill / 10px / 0 stretch;
+        }
+        .report-investigation .report-row span { color: #514e43; }
+        .report-investigation .report-row strong { text-align: left; }
+        .report-note { grid-column: 1 / -1; margin: 4px 2px 0; padding: 9px 12px;
+            color: #514e43; font-size: 12px; line-height: 1.45;
+            border: 2px solid transparent;
+            border-image: var(--px-v1-paper-frame) 8 fill / 8px / 0 stretch;
+        }
+        #report-back-btn {
+            --px-btn-face: var(--px-red-face);
+            --px-btn-frame: var(--px-v1-red-frame);
+            --px-btn-ink: #fffdf1;
+            display: block; box-sizing: border-box; width: 100%; margin-top: 10px;
+            padding: 11px 20px; font-size: 16px; font-family: inherit;
+            font-weight: bold; border-width: 3px; cursor: pointer;
+        }
+        @media (max-width: 740px) {
+            #report-body { grid-template-columns: minmax(0, 1fr); }
+            #end-report { padding: 10px; }
+            #end-report h2 { font-size: 19px; }
+            #report-body > .dossier-page { padding: 12px; }
+            #report-epilogue { font-size: 13px; }
+            .report-row { font-size: 13px; }
+            #end-buttons { gap: 8px; }
+        }
+        @media (max-width: 400px) {
+            #end-report h2 { font-size: 17px; }
+            .report-summary .report-row { font-size: 12px; }
+            .report-summary .report-row strong { font-size: 18px; }
+        }
     </style>
 </head>
 <body>
@@ -654,12 +1410,12 @@
         <div id="menu-audio-panel" onclick="event.stopPropagation()">
             <button id="menu-mute-btn" onclick="handleMenuAudioClick(event)" title="Музыка меню (M)">🔊 Музыка: ВКЛ</button>
             <div class="menu-vol-row">
-                <label for="menu-bgm-vol">🎵 <span id="menu-bgm-vol-val">30%</span></label>
-                <input id="menu-bgm-vol" class="vol-slider" type="range" min="0" max="100" value="30" oninput="onBgmVolumeInput(this.value)" onchange="this.blur()">
+                <label for="menu-bgm-vol">🎵 <span id="menu-bgm-vol-val">50%</span></label>
+                <input id="menu-bgm-vol" class="vol-slider" type="range" min="0" max="100" value="50" oninput="onBgmVolumeInput(this.value)" onchange="this.blur()">
             </div>
             <div class="menu-vol-row">
-                <label for="menu-sfx-vol">🔔 <span id="menu-sfx-vol-val">65%</span></label>
-                <input id="menu-sfx-vol" class="vol-slider" type="range" min="0" max="100" value="65" oninput="onSfxVolumeInput(this.value)" onchange="onSfxVolumeChange(this)">
+                <label for="menu-sfx-vol">🔔 <span id="menu-sfx-vol-val">25%</span></label>
+                <input id="menu-sfx-vol" class="vol-slider" type="range" min="0" max="100" value="25" oninput="onSfxVolumeInput(this.value)" onchange="onSfxVolumeChange(this)">
             </div>
         </div>
         <div id="menu-box">
@@ -671,9 +1427,9 @@
         </div>
         <div id="mode-select-box">
             <h2>ВЫБЕРИ РЕЖИМ</h2>
-            <p>Сюжет и сложность одинаковы. Отличаются только подсказки у дверей.</p>
+            <p>Сюжет и сложность одинаковы. Отличаются подсказки у дверей и по сюжету.</p>
             <button class="btn" onclick="confirmNewGameMode('employee')"><strong>СОТРУДНИК ИНПРОТЕХ</strong><small>Знаю офис. Ориентируюсь самостоятельно.</small></button>
-            <button class="btn" onclick="confirmNewGameMode('rookie')"><strong>САЛАГА</strong><small>Первый день. Показывайте названия отделов и текущую цель у дверей.</small></button>
+            <button class="btn" onclick="confirmNewGameMode('rookie')"><strong>САЛАГА</strong><small>Первый день. Показывайте названия отделов, текущую цель у дверей и подсказки по сюжету.</small></button>
             <button class="btn" onclick="cancelModeSelection()">← Назад [ESC]</button>
         </div>
         <div id="menu-footer">Produced by Belov with artificial intelligence support</div>
@@ -689,7 +1445,14 @@
         <div id="end-buttons">
             <button id="screenshot-btn" onclick="takeScreenshot()">СОХРАНИТЬ РЕЗУЛЬТАТ</button>
             <button id="restart-btn" onclick="restartToMenu()">ИГРАТЬ ЗАНОВО</button>
+            <button id="end-report-btn" onclick="openEndReport()" hidden>ИТОГИ ПРОХОЖДЕНИЯ</button>
         </div>
+        <section id="end-report" hidden aria-label="Отчёт сотрудника ИнПроТех">
+            <h2>ОТЧЁТ СОТРУДНИКА ИНПРОТЕХ</h2>
+            <div id="report-epilogue"></div>
+            <div id="report-body"></div>
+            <button id="report-back-btn" onclick="closeEndReport()">← НАЗАД [ESC]</button>
+        </section>
     </div>
 
     <!-- ЭКРАН ПАУЗЫ -->
@@ -702,13 +1465,13 @@
                     <div class="pause-vol-title">НАСТРОЙКИ ЗВУКА</div>
                     <div class="pause-vol-row">
                         <span>🎵 Музыка:</span>
-                        <input id="pause-bgm-vol" class="vol-slider" type="range" min="0" max="100" value="30" oninput="onBgmVolumeInput(this.value)" onchange="this.blur()">
-                        <span id="pause-bgm-vol-val" class="vol-pct">30%</span>
+                        <input id="pause-bgm-vol" class="vol-slider" type="range" min="0" max="100" value="50" oninput="onBgmVolumeInput(this.value)" onchange="this.blur()">
+                        <span id="pause-bgm-vol-val" class="vol-pct">50%</span>
                     </div>
                     <div class="pause-vol-row">
                         <span>🔔 Эффекты:</span>
-                        <input id="pause-sfx-vol" class="vol-slider" type="range" min="0" max="100" value="65" oninput="onSfxVolumeInput(this.value)" onchange="onSfxVolumeChange(this)">
-                        <span id="pause-sfx-vol-val" class="vol-pct">65%</span>
+                        <input id="pause-sfx-vol" class="vol-slider" type="range" min="0" max="100" value="25" oninput="onSfxVolumeInput(this.value)" onchange="onSfxVolumeChange(this)">
+                        <span id="pause-sfx-vol-val" class="vol-pct">25%</span>
                     </div>
                     <button id="pause-mute-btn" class="pause-sub-btn" onclick="SoundManager.toggleMute()">🔊 Звук: ВКЛ [M]</button>
                 </div>
@@ -783,8 +1546,8 @@
     <!-- ВХОДЯЩИЙ ЗВОНОК -->
     <div id="phone-call-layer">
         <div id="phone-box">
-            <div id="phone-icon">📞</div>
-            <div>ВХОДЯЩИЙ ВЫЗОВ:</div>
+            <div id="phone-heading">ВХОДЯЩИЙ ВЫЗОВ</div>
+            <div id="phone-icon" aria-hidden="true"><svg viewBox="0 0 20 20" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="#77312c" d="M4 1H8V3H10V7H8V10H10V12H13V10H17V12H19V16H17V19H11V17H7V14H4V10H2V7H1V3H4Z"/><path fill="#bc5147" d="M4 3H8V7H6V10H8V13H11V15H14V12H17V16H15V17H11V15H7V12H4V8H3V5H4Z"/><path fill="#df8876" d="M4 3H7V5H4ZM14 12H17V14H14Z"/></svg></div>
             <div id="phone-caller">Жуков</div>
             <button id="answer-call-btn" onclick="answerIncomingCall()">ОТВЕТИТЬ [ENTER]</button>
         </div>
@@ -818,7 +1581,6 @@
             <div id="unmask-stage" onclick="handleUnmaskButton()">
                 <canvas id="unmask-canvas" width="220" height="385"></canvas>
             </div>
-            <div id="unmask-name-badge">Борис (Стажёр)</div>
             <div id="unmask-shout">«Р-руки убрал! Я просто стажёр!»</div>
             <div id="unmask-bar-wrap">
                 <div id="unmask-bar-fill"></div>
@@ -850,6 +1612,7 @@
         Маржинальность:
         <div class="bar-container"><div id="margin-bar-fill"></div></div>
         <div id="quest-info">Цель: <span id="current-target">...</span></div>
+        <div id="rookie-story-hint" hidden></div>
         <div id="mole-quest-info"></div>
     </div>
     
@@ -935,8 +1698,8 @@
     const SoundManager = {
         muted: false,
         ducked: false,
-        bgmVolume: 0.30,
-        sfxVolume: 0.65,
+        bgmVolume: 0.50,
+        sfxVolume: 0.25,
         currentBgmKey: null,
         currentBgmAudio: null,
         pendingBgmAudio: null,
@@ -1427,6 +2190,60 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
     let dealProgress = 0;
     let respectProgress = 50;
     let marginProgress = 50;
+
+    // Статистика не влияет на сюжет, штрафы и условия концовок.
+    const REPORT_MINIGAMES = { printer: ['Принтер', 'попаданий', 3], container: ['Контейнер', 'фигур', 9], dino: ['Динозаврик', 'препятствий', 8], shaman: ['Бубен', 'попаданий', 6] };
+    function newRunStats(partial = false) {
+        return { activeMs: 0, criticalErrors: 0, foundItems: [], minigames: {}, partial };
+    }
+    let runStats = newRunStats();
+    let lastStatsFrame = null;
+    let statsWasActive = false;
+    let rookieProgressKey = '';
+    let rookieIdleMs = 0;
+    let lastRookieHint = '';
+    let endReportOpen = false;
+    const ACTIVE_RUN_STATES = new Set(['world','dialogue','inventory','call_alert','outgoing_call','minigame','unmask_qte','cutscene_boris_escape']);
+    function updateRunClock(now = performance.now()) {
+        const active = !document.hidden && ACTIVE_RUN_STATES.has(gameState);
+        const elapsed = active && statsWasActive && lastStatsFrame !== null ? Math.max(0, now - lastStatsFrame) : 0;
+        runStats.activeMs += elapsed;
+        lastStatsFrame = now;
+        statsWasActive = active;
+        return elapsed;
+    }
+    function resetRunClock() { lastStatsFrame = null; statsWasActive = false; }
+    function noteFoundItem(id) {
+        if (Object.hasOwn(ITEMS_DATABASE, id) && !runStats.foundItems.includes(id)) runStats.foundItems.push(id);
+    }
+    function restoreRunStats(saved) {
+        const valid = isPlainRecord(saved) && Number.isFinite(saved.activeMs) && saved.activeMs >= 0 && Number.isInteger(saved.criticalErrors) && saved.criticalErrors >= 0;
+        runStats = newRunStats(!valid || saved.partial === true);
+        if (valid) {
+            runStats.activeMs = saved.activeMs;
+            runStats.criticalErrors = saved.criticalErrors;
+            if (Array.isArray(saved.foundItems)) saved.foundItems.forEach(id => { if (typeof id === 'string') noteFoundItem(id); });
+            if (isPlainRecord(saved.minigames)) for (const [type, config] of Object.entries(REPORT_MINIGAMES)) {
+                const result = saved.minigames[type];
+                if (isPlainRecord(result) && Number.isInteger(result.count) && result.count >= 0 && result.count <= config[2] && typeof result.won === 'boolean') {
+                    runStats.minigames[type] = { count: result.count, won: result.won };
+                }
+            }
+        }
+        PLAYER_INVENTORY.items.forEach(noteFoundItem);
+        // Старые сохранения: известные использованные предметы тоже учитываются.
+        if (storyState.veraHelpedBeer) noteFoundItem('corona');
+        if (storyState.oreoAbilityUsed) noteFoundItem('oreo');
+        if (storyState.unicornUsed) noteFoundItem('unicorn');
+        resetRunClock(); rookieProgressKey = ''; rookieIdleMs = 0;
+    }
+    function recordMinigameResult(st, res) {
+        const config = REPORT_MINIGAMES[st.type];
+        if (!config) return;
+        const count = st.type === 'printer' ? st.pulls : st.type === 'dino' ? st.cleared : st.type === 'shaman' ? st.hits : containerLoaded(st);
+        if (Number.isFinite(count)) runStats.minigames[st.type] = { count: Math.max(0, Math.min(config[2], Math.floor(count))), won: !!res.won };
+    }
+
     
     let cameraX = 255; 
     const deadZoneHalfWidth = 20; 
@@ -1650,6 +2467,7 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
             storyState: { ...storyState, oreoRevealedCurrentStep: false, lastEpilogue: null },
             inventory: { items: [...PLAYER_INVENTORY.items], clues: [...PLAYER_INVENTORY.clues] },
             clueAssignments: sanitizeClueAssignments(clueAssignments),
+            runStats: { ...runStats, foundItems: [...runStats.foundItems], minigames: {...runStats.minigames} },
             visitedRespect: { ...visitedRespect },
             triggeredSideActions: { ...triggeredSideActions },
             tutorialCompleted, gameMode, trainingStep, clueGuideStep, firstGuideClue,
@@ -1725,6 +2543,7 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
             visitedRespect['side:vera_beer'] = true;
         }
         Object.assign(triggeredSideActions, copyTrueFlags(save.triggeredSideActions));
+        restoreRunStats(save.runStats);
         if (storyState.borisEscaped) {
             const npc = npcs.find(n => n.id === 'boris');
             if (npc) { npc.state = 'escaped'; npc.exitSpeech = null; }
@@ -1793,6 +2612,7 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
     setInterval(() => saveGameCheckpoint(), 3000);
     window.addEventListener('pagehide', () => saveGameCheckpoint());
     document.addEventListener('visibilitychange', () => {
+        resetRunClock();
         if (document.visibilityState === 'hidden') saveGameCheckpoint();
     });
 
@@ -1895,6 +2715,7 @@ else if (gameState === 'end') {
         if (!item) return;
         if (!PLAYER_INVENTORY.items.includes(itemId)) {
             PLAYER_INVENTORY.items.push(itemId);
+            noteFoundItem(itemId);
             SoundManager.playSFX('item_get');
             showNotify(`🎒 Получен предмет: ${item.name}`, "#ffeb3b");
             renderInventoryUI();
@@ -1923,9 +2744,17 @@ else if (gameState === 'end') {
         }
     }
 
+    function formatStatNumber(value) { return Number(value.toFixed(2)).toLocaleString('ru-RU'); }
+    // Только положительные награды побочных сцен. Часть бонуса выше 80% начисляется вдвое медленнее.
+    function sideRespectReward(value) {
+        if (!(value > 0)) return value;
+        const normal = Math.min(value, Math.max(0, 80 - respectProgress));
+        return normal + (value - normal) / 2;
+    }
     function adjustStats(effects = {}) {
         let unicornSaved = false;
         if (typeof effects.life === 'number') {
+            if (effects.life < 0 && lives > 0) runStats.criticalErrors++;
             const previousLives = lives;
             lives = Math.max(0, Math.min(4, lives + effects.life));
             // Hidden, one-time protection for the main life counter only.
@@ -1937,14 +2766,20 @@ else if (gameState === 'end') {
             }
         }
         if (typeof effects.respect === 'number') {
-            respectProgress = Math.max(0, Math.min(100, respectProgress + effects.respect));
-            if (effects.respect > 0) showNotify(`👍 Респект +${effects.respect}%`, "#2196f3");
-            if (effects.respect < 0) showNotify(`👎 Респект ${effects.respect}%`, "#ff7043");
+            const before = respectProgress;
+            respectProgress = Math.max(0, Math.min(100, before + effects.respect));
+            const actual = respectProgress - before;
+            if (actual > 0) showNotify(`👍 Респект +${formatStatNumber(actual)}%`, "#2196f3");
+            if (actual < 0) showNotify(`👎 Респект ${formatStatNumber(actual)}%`, "#ff7043");
+            if (!actual && effects.respect > 0) showNotify('Респект уже максимальный (100%).', '#2196f3');
         }
         if (typeof effects.margin === 'number') {
-            marginProgress = Math.max(0, Math.min(100, marginProgress + effects.margin));
-            if (effects.margin > 0) showNotify(`💰 Маржинальность +${effects.margin}%`, "#4caf50");
-            if (effects.margin < 0) showNotify(`💸 Маржинальность ${effects.margin}%`, "#ff9800");
+            const before = marginProgress;
+            marginProgress = Math.max(0, Math.min(100, before + effects.margin));
+            const actual = marginProgress - before;
+            if (actual > 0) showNotify(`💰 Маржинальность +${formatStatNumber(actual)}%`, "#4caf50");
+            if (actual < 0) showNotify(`💸 Маржинальность ${formatStatNumber(actual)}%`, "#ff9800");
+            if (!actual && effects.margin > 0) showNotify('Маржинальность уже максимальная (100%).', '#4caf50');
         }
 
         if (unicornSaved) {
@@ -2131,8 +2966,8 @@ else if (gameState === 'end') {
             "Сотрудник";
 
         let avatarSrc = resolveDialoguePortrait(speakerName, dataObj, fallbackObj);
-        if (storyState.borisUnmasked && (speakerName === "Борис" || speakerName === "Стюф")) {
-            speakerName = "Стюф";
+        if (storyState.borisUnmasked && (speakerName === "Борис" || speakerName === "Стэф")) {
+            speakerName = "Стэф";
             avatarSrc = "pers/avatar_boris_old.png";
         }
 
@@ -2217,7 +3052,7 @@ else if (gameState === 'end') {
     function getSuspectProfile(id) {
         const profile = SUSPECTS_DATABASE[id];
         if (profile && id === 'boris' && storyState.borisUnmasked) {
-            return { ...profile, name: 'Стюф', role: 'Директор «АнаКонды»', avatar: 'pers/avatar_boris_old.png' };
+            return { ...profile, name: 'Стэф', role: 'Директор «АнаКонды»', avatar: 'pers/avatar_boris_old.png' };
         }
         return profile;
     }
@@ -2370,8 +3205,8 @@ else if (gameState === 'end') {
         }
         if (itemId === 'corona') {
             return PLAYER_INVENTORY.clues.includes('clue_9')
-                ? { text: "✔️ Свойство использовано: улика №9 получена", bg: "#e0e0e0" }
-                : { text: "✨ Доступно: угостить коллегу и получить улику (1 раз)", bg: "#c8e6c9" };
+                ? { text: "✔️ Уже пригодилась", bg: "#e0e0e0" }
+                : { text: "✨ Может помочь расположить к себе собеседника", bg: "#c8e6c9" };
         }
         if (itemId === 'burnout_cert') {
             return storyState.burnoutUsed
@@ -2404,6 +3239,9 @@ else if (gameState === 'end') {
             renderInventoryUI();
             selectInventorySlot(invSelectedIndex);
             invLayer.style.display = 'flex';
+            document.getElementById('dossier-spread').scrollTop = 0;
+            document.querySelectorAll('#dossier-spread .dossier-page').forEach(page => page.scrollTop = 0);
+            document.querySelector('#inventory-box .active-slot')?.scrollIntoView({block:'nearest', inline:'nearest'});
             document.getElementById('suspects-grid').scrollTop = 0;
             SoundManager.playSFX('inv_open');
         } else {
@@ -2501,7 +3339,12 @@ else if (gameState === 'end') {
         document.getElementById('inventory-detail').scrollTop = 0;
         const allSlots = document.querySelectorAll('#inventory-box .slot');
         allSlots.forEach(s => s.classList.remove('active-slot'));
-        if (allSlots[idx]) allSlots[idx].classList.add('active-slot');
+        if (allSlots[idx]) {
+            allSlots[idx].classList.add('active-slot');
+            if (document.getElementById('inventory-layer').style.display === 'flex') {
+                allSlots[idx].scrollIntoView({block:'nearest', inline:'nearest'});
+            }
+        }
 
         if (playSound) SoundManager.playSFX('ui_select', 0.8);
 
@@ -2852,6 +3695,9 @@ else if (gameState === 'end') {
         dealProgress = 0;
         respectProgress = 50;
         marginProgress = 50;
+        runStats = newRunStats(); resetRunClock();
+        rookieProgressKey = ''; rookieIdleMs = 0; lastRookieHint = '';
+        closeEndReport();
         cameraX = 255;
         selectedOptionIndex = 0;
         invSelectedIndex = 0;
@@ -2931,6 +3777,7 @@ else if (gameState === 'end') {
     function updateModeUI() {
         document.getElementById('pause-mode-btn').textContent = 'Режим: ' + (gameMode === 'rookie' ? 'Салага' : 'Сотрудник ИнПроТех') + ' (сменить)';
         document.getElementById('pause-skip-training').hidden = tutorialCompleted;
+        updateRookieHint();
     }
     function toggleGameMode() {
         if (gameState !== 'pause' || pauseConfirmOpen) return;
@@ -2973,6 +3820,7 @@ else if (gameState === 'end') {
         gameMode = mode === 'rookie' ? 'rookie' : 'employee';
         document.getElementById('mode-select-box').style.display = 'none';
         document.getElementById('menu-box').style.display = 'block';
+        runStats = newRunStats(); resetRunClock(); rookieProgressKey = ""; rookieIdleMs = 0;
         clearGameSave(); updateModeUI(); activateGameWorld(); saveGameCheckpoint(); beginHrTutorial();
     }
     const TRAINING_VISUALS = {
@@ -3025,6 +3873,7 @@ else if (gameState === 'end') {
     function resumeTraining(step=trainingStep) {
         if(tutorialCompleted) return;
         if(['walk','interact','talk','ilya','ilyaReply'].includes(step)) holdTrainingNpc();
+        else if (['stats','doors','enter'].includes(step)) releaseTrainingNpc();
         switch(step) {
             case 'walk': showTrainingDialogue('walk',[['Пойти к Илье',()=>trainingWorld('walk')]],TRAINING_VISUALS.walk); break;
             case 'interact': showTrainingDialogue('interact',[['Поговорить с Ильёй',()=>trainingWorld('talk')]],TRAINING_VISUALS.interact); break;
@@ -3141,6 +3990,9 @@ else if (gameState === 'end') {
     }
 
     function endGameFired() {
+        resetRunClock();
+        closeEndReport();
+        document.getElementById('end-report-btn').hidden = true;
         gameState = 'end';
         clearGameSave();
         hideGameplayOverlaysForEnding();
@@ -3165,11 +4017,89 @@ endSelectedIndex = 0; // По умолчанию выделена кнопка "
 
 let endSelectedIndex = 0;
 
+    function getEndButtons() {
+        return ['screenshot-btn','restart-btn','end-report-btn'].map(id => document.getElementById(id)).filter(b => b && !b.hidden);
+    }
+    // One source of truth for the dossier and the exported result image.
+    function getEndReportData() {
+        const totalSeconds = Math.floor(runStats.activeMs / 1000);
+        const duration = `${Math.floor(totalSeconds / 60)} мин. ${String(totalSeconds % 60).padStart(2,'0')} сек.`;
+        const scenes = Object.values(SIDE_DIALOGUES);
+        const completedScenes = scenes.filter(scene => visitedRespect['side:' + scene.id]).length;
+        const foundItems = new Set([...runStats.foundItems, ...PLAYER_INVENTORY.items]);
+        const labels = {proved:'Крот разоблачён — вина доказана', intuition:'Крот разоблачён — доказательств мало', wrong:'Обвинён не тот сотрудник', neutral:'Крот остался нераскрытым'};
+        const investigationLabel = lives <= 0 ? 'Расследование не завершено — увольнение' : (labels[investigationResult] || (storyState.trueEndingAchieved ? labels.proved : labels.neutral));
+        return {
+            sections: [
+                { title: 'Результат сделки', page: 0, style: 'report-summary', rows: [
+                    ['Сделка', `${formatStatNumber(dealProgress)}%`], ['Маржа', `${formatStatNumber(marginProgress)}%`], ['Респект', `${formatStatNumber(respectProgress)}%`]
+                ] },
+                { title: 'Общая статистика', page: 0, style: '', rows: [
+                    ['Режим прохождения', gameMode === 'rookie' ? 'Салага' : 'Сотрудник ИнПроТех'],
+                    ['Время прохождения', duration + (runStats.partial ? ' *' : '')],
+                    ['Оставшиеся жизни', `${lives} из 4`],
+                    ['Критические ошибки', `${runStats.criticalErrors}${runStats.partial ? ' *' : ''}`],
+                    ['Предметы найдены', `${foundItems.size} из ${Object.keys(ITEMS_DATABASE).length}${runStats.partial ? ' *' : ''}`],
+                    ['Побочные сцены пройдены', `${completedScenes} из ${scenes.length}`],
+                    ['Улики собраны', `${PLAYER_INVENTORY.clues.length} из ${Object.keys(CLUES_DATABASE).length}`]
+                ] },
+                { title: 'Результаты мини-игр', page: 1, style: 'report-games', rows: Object.entries(REPORT_MINIGAMES).map(([type, [name, units, max]]) => {
+                    const result = runStats.minigames[type];
+                    return [name, result ? `${result.count} из ${max} ${units} · ${result.won ? 'пройдена' : 'не пройдена'}` : (runStats.partial ? 'Нет записи *' : 'Не сыграна')];
+                }) },
+                { title: 'Служебное расследование', page: 1, style: 'report-investigation', rows: [['Результат', investigationLabel]] }
+            ],
+            note: runStats.partial ? '* Игра продолжена из старого сохранения. Время, ошибки и результаты мини-игр записываются с момента обновления; ранее использованные предметы учтены только при наличии данных.' : ''
+        };
+    }
+    function openEndReport() {
+        if (gameState !== 'end' || !storyState.lastEpilogue || endReportOpen) return;
+        const body = document.getElementById('report-body');
+        body.replaceChildren();
+        document.getElementById('report-epilogue').textContent = storyState.lastEpilogue.title;
+        const pages = [document.createElement('div'), document.createElement('div')];
+        for (const page of pages) { page.className = 'dossier-page'; body.appendChild(page); }
+        const addSection = (title, rows, pageIndex = 0, style = '') => {
+            const section = document.createElement('section'); section.className = 'report-section';
+            const heading = document.createElement('h3'); heading.textContent = title; section.appendChild(heading);
+            const content = document.createElement('div'); content.className = style; section.appendChild(content);
+            for (const [label, value] of rows) {
+                const row = document.createElement('div'); row.className = 'report-row';
+                const name = document.createElement('span'); name.textContent = label;
+                const val = document.createElement('strong'); val.textContent = value;
+                row.append(name, val); content.appendChild(row);
+            }
+            pages[pageIndex].appendChild(section);
+        };
+        const report = getEndReportData();
+        for (const section of report.sections) addSection(section.title, section.rows, section.page, section.style);
+        if (report.note) {
+            const note = document.createElement('p'); note.className = 'report-note';
+            note.textContent = report.note;
+            body.appendChild(note);
+        }
+        endReportOpen = true;
+        document.getElementById('end-layer').classList.add('report-open');
+        const panel = document.getElementById('end-report'); panel.hidden = false; panel.scrollTop = 0;
+        document.getElementById('report-back-btn').focus({preventScroll:true});
+        SoundManager.playSFX('ui_select');
+    }
+    function closeEndReport() {
+        const wasOpen = endReportOpen;
+        endReportOpen = false;
+        document.getElementById('end-report').hidden = true;
+        document.getElementById('end-layer').classList.remove('report-open');
+        if (wasOpen) {
+            endSelectedIndex = getEndButtons().findIndex(b => b.id === 'end-report-btn');
+            if (endSelectedIndex < 0) endSelectedIndex = 0;
+            highlightEndButton();
+            document.getElementById('end-report-btn').focus({preventScroll:true});
+            SoundManager.playSFX('ui_select');
+        }
+    }
+
     function highlightEndButton() {
-        const btns = [
-            document.getElementById('screenshot-btn'),
-            document.getElementById('restart-btn')
-        ];
+        const btns = getEndButtons();
         btns.forEach((btn, idx) => {
             if (!btn) return;
             if (idx === endSelectedIndex) btn.classList.add('pause-selected');
@@ -3178,10 +4108,14 @@ let endSelectedIndex = 0;
     }
 
     function handleEndScreenKey(code, isRepeat) {
-        const btns = [
-            document.getElementById('screenshot-btn'),
-            document.getElementById('restart-btn')
-        ];
+        if (endReportOpen) {
+            if (!isRepeat && ['Escape','Enter','NumpadEnter','Space'].includes(code)) closeEndReport();
+            else if (['ArrowDown','KeyS','ArrowUp','KeyW','PageDown','PageUp'].includes(code)) {
+                document.getElementById('end-report').scrollBy(0, ['ArrowDown','KeyS','PageDown'].includes(code) ? 80 : -80);
+            }
+            return;
+        }
+        const btns = getEndButtons();
         if (['ArrowLeft', 'KeyA', 'ArrowUp', 'KeyW'].includes(code)) {
             endSelectedIndex = (endSelectedIndex - 1 + btns.length) % btns.length;
             SoundManager.playSFX('ui_move', 0.7);
@@ -3197,6 +4131,9 @@ let endSelectedIndex = 0;
 
     function showEpilogue(isTrueEnding) {
         finaleChoiceRefresh = null;
+        resetRunClock();
+        closeEndReport();
+        document.getElementById('end-report-btn').hidden = false;
         gameState = 'end';
         clearGameSave();
         hideGameplayOverlaysForEnding();
@@ -3237,67 +4174,113 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         highlightEndButton();    
 }
 
+    function wrapResultText(ctx, text, maxWidth) {
+        const lines = [];
+        for (const paragraph of String(text || '').split(/\n/)) {
+            let line = '';
+            for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+                const candidate = line ? line + ' ' + word : word;
+                if (line && ctx.measureText(candidate).width > maxWidth) {
+                    lines.push(line); line = word;
+                } else { line = candidate; }
+                // Long, unbroken strings must not overflow the report page.
+                while (line && ctx.measureText(line).width > maxWidth && line.length > 1) {
+                    let n = 1;
+                    while (n < line.length && ctx.measureText(line.slice(0, n + 1)).width <= maxWidth) n++;
+                    lines.push(line.slice(0, n)); line = line.slice(n);
+                }
+            }
+            lines.push(line);
+        }
+        return lines;
+    }
+
     function takeScreenshot() {
         SoundManager.playSFX('shutter');
         const sc = document.createElement('canvas');
-        sc.width = 800;
-        sc.height = 600;
+        const W = 1000, margin = 30, gap = 12, pageW = (W - margin * 2 - gap) / 2;
+        sc.width = W;
         const sctx = sc.getContext('2d');
-        
-        sctx.fillStyle = "#222";
-        sctx.fillRect(0, 0, sc.width, sc.height);
-        sctx.strokeStyle = "#fff";
-        sctx.lineWidth = 6;
-        sctx.strokeRect(10, 10, 780, 580);
-
-        const isFired = (lives <= 0);
-        sctx.fillStyle = isFired ? "#ff4444" : "#4caf50";
-        sctx.font = "bold 28px 'Courier New'";
-        sctx.textAlign = "center";
-        sctx.fillText(document.getElementById('end-title').innerText, 400, 55);
-
-        sctx.fillStyle = "#ffeb3b";
-        sctx.font = "bold 15px 'Courier New'";
-        sctx.fillText(document.getElementById('end-subtitle').innerText, 400, 82);
-
-        sctx.fillStyle = "#ffffff";
-        sctx.font = "bold 16px 'Courier New'";
-        sctx.fillText(`Сделка: ${Math.round(dealProgress)}% | Маржа: ${Math.round(marginProgress)}% | Респект: ${Math.round(respectProgress)}% | Улики: ${PLAYER_INVENTORY.clues.length}/10`, 400, 110);
-
-        const img = document.getElementById('end-img');
-        if (img.complete && img.naturalWidth > 0) {
-            const maxW = 540, maxH = 260;
-            const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
-            const w = img.naturalWidth * scale;
-            const h = img.naturalHeight * scale;
-            sctx.imageSmoothingEnabled = false;
-            sctx.drawImage(img, 400 - w/2, 130, w, h);
-        }
-
+        const report = getEndReportData();
+        const normal = "16px 'Courier New'", bold = "bold 16px 'Courier New'", lineH = 22;
+        const title = document.getElementById('end-title').innerText;
+        const subtitle = document.getElementById('end-subtitle').innerText;
         const text = document.getElementById('end-epilogue-text').innerText;
-        sctx.fillStyle = "#e0e0e0";
-        sctx.font = "13px 'Courier New'";
-        sctx.textAlign = "left";
-        const words = text.split(' ');
-        let line = '', y = 418;
-        for (let w of words) {
-            const test = line + w + ' ';
-            if (sctx.measureText(test).width > 720) {
-                sctx.fillText(line, 40, y);
-                line = w + ' ';
-                y += 18;
-                if (y > 545) break;
-            } else {
-                line = test;
-            }
+        const img = document.getElementById('end-img');
+        const measureLines = (value, font, width) => { sctx.font = font; return wrapResultText(sctx, value, width); };
+        const titleLines = measureLines(title, "bold 28px 'Courier New'", W - 90);
+        const subtitleLines = measureLines(subtitle, "bold 17px 'Courier New'", W - 90);
+        const textLines = measureLines(text, normal, W - 108);
+        const imageScale = img.complete && img.naturalWidth > 0 ? Math.min(780 / img.naturalWidth, 330 / img.naturalHeight) : 0;
+        const imageW = img.naturalWidth * imageScale, imageH = img.naturalHeight * imageScale;
+        // Pre-measure the report before resizing the canvas; no row is clipped.
+        const pageLayouts = [0, 1].map(page => {
+            let height = 16;
+            const sections = report.sections.filter(s => s.page === page).map((section, index) => {
+                if (index) height += 16;
+                const headingLines = measureLines(section.title, "bold 18px 'Courier New'", pageW - 32);
+                height += headingLines.length * 24 + 8;
+                const rows = section.rows.map(([label, value]) => {
+                    const labelLines = measureLines(label, normal, 204);
+                    const valueLines = measureLines(value, bold, pageW - 32 - 204 - 12);
+                    const rowH = Math.max(labelLines.length, valueLines.length) * lineH + 10;
+                    height += rowH;
+                    return { labelLines, valueLines, rowH };
+                });
+                return { headingLines, rows };
+            });
+            return { sections, height: height + 12 };
+        });
+        const pageH = Math.max(...pageLayouts.map(p => p.height));
+        const noteLines = report.note ? measureLines(report.note, "14px 'Courier New'", W - 100) : [];
+        const topH = 30 + titleLines.length * 34 + 8 + subtitleLines.length * 24 + 16 + (imageScale ? imageH + 18 : 0) + textLines.length * lineH + 28;
+        const folderY = Math.ceil(topH + 16);
+        const pagesY = folderY + 60;
+        const noteH = noteLines.length ? noteLines.length * 20 + 20 : 0;
+        const folderH = 60 + pageH + noteH + 18;
+        sc.height = Math.ceil(folderY + folderH + 54);
+        const rect = (x, y, w, h, fill, stroke, weight = 2) => {
+            sctx.fillStyle = fill; sctx.fillRect(x, y, w, h);
+            if (stroke) { sctx.strokeStyle = stroke; sctx.lineWidth = weight; sctx.strokeRect(x, y, w, h); }
+        };
+        const linesAt = (lines, x, y, font, color, lh, align = 'left') => {
+            sctx.font = font; sctx.fillStyle = color; sctx.textAlign = align; sctx.textBaseline = 'top';
+            lines.forEach((line, i) => sctx.fillText(line, x, y + i * lh));
+            return y + lines.length * lh;
+        };
+        rect(0, 0, W, sc.height, '#222');
+        sctx.strokeStyle = '#798578'; sctx.lineWidth = 6; sctx.strokeRect(10, 10, W - 20, sc.height - 20);
+        let y = linesAt(titleLines, W / 2, 30, "bold 28px 'Courier New'", lives <= 0 ? '#ff4444' : '#81c77c', 34, 'center') + 8;
+        y = linesAt(subtitleLines, W / 2, y, "bold 17px 'Courier New'", '#ffeb3b', 24, 'center') + 16;
+        if (imageScale) {
+            sctx.imageSmoothingEnabled = false;
+            sctx.drawImage(img, (W - imageW) / 2, y, imageW, imageH);
+            y += imageH + 18;
         }
-        if (y <= 545) sctx.fillText(line, 40, y);
-
-        sctx.fillStyle = "#aaa";
-        sctx.font = "12px 'Courier New'";
-        sctx.textAlign = "center";
-        sctx.fillText("EnProTech Great Deal - Produced by Belov", 400, 575);
-
+        rect(38, y, W - 76, textLines.length * lineH + 28, '#efede3', '#798578', 3);
+        linesAt(textLines, 54, y + 14, normal, '#393c34', lineH);
+        // Same cardboard-and-paper palette as the in-game dossier.
+        rect(20, folderY, W - 40, folderH, '#b9a17c', '#776344', 4);
+        linesAt(['ОТЧЁТ СОТРУДНИКА ИНПРОТЕХ'], W / 2, folderY + 20, "bold 22px 'Courier New'", '#494638', 26, 'center');
+        pageLayouts.forEach((page, index) => {
+            const x = margin + index * (pageW + gap);
+            rect(x, pagesY, pageW, pageH, '#f1eee0', '#948368', 3);
+            let py = pagesY + 16;
+            page.sections.forEach((section, i) => {
+                if (i) {
+                    sctx.fillStyle = '#948368'; sctx.fillRect(x + 16, py + 4, pageW - 32, 2); py += 16;
+                }
+                py = linesAt(section.headingLines, x + 16, py, "bold 18px 'Courier New'", '#514e43', 24) + 8;
+                for (const row of section.rows) {
+                    linesAt(row.labelLines, x + 16, py + 4, normal, '#393c34', lineH);
+                    linesAt(row.valueLines, x + pageW - 16, py + 4, bold, '#393c34', lineH, 'right');
+                    py += row.rowH;
+                    sctx.fillStyle = '#d5ccba'; sctx.fillRect(x + 16, py - 1, pageW - 32, 1);
+                }
+            });
+        });
+        if (noteLines.length) linesAt(noteLines, 50, pagesY + pageH + 12, "14px 'Courier New'", '#514e43', 20);
+        linesAt(['EnProTech Great Deal - Produced by Belov'], W / 2, folderY + folderH + 18, "13px 'Courier New'", '#aaa', 18, 'center');
         const link = document.createElement('a');
         link.download = 'EnProTech Great Deal - Produced by Belov.png';
         link.href = sc.toDataURL('image/png');
@@ -3467,9 +4450,13 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         openGenericRoomDialogue(roomLikeObj, null, false);
     }
 
+    function corridorWorldActive() {
+        return tutorialCompleted || ['stats', 'doors', 'enter'].includes(trainingStep);
+    }
+
     function isCorridorNpcVisible(npc) {
-        // Dima stays off screen until the introductory training has ended.
-        return !['hidden', 'escaped'].includes(npc.state) && (tutorialCompleted || npc.id !== 'n1');
+        // Dima appears as soon as the introductory conversation with Ilya has finished.
+        return !['hidden', 'escaped'].includes(npc.state) && (corridorWorldActive() || npc.id !== 'n1');
     }
 
     function getNearbyCorridorNpc() {
@@ -3568,6 +4555,19 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         }
     }
 
+    // Keep the last description per object only for the current page/session.
+    // Pick uniformly from all other variants; a single-variant object never changes.
+    const lastObjectDescription = new WeakMap();
+    function getObjectDescription(obj) {
+        const texts = Array.isArray(obj.texts) && obj.texts.length ? obj.texts : [obj.text || ''];
+        if (texts.length === 1) return texts[0];
+        const previous = lastObjectDescription.get(obj);
+        let next = Math.floor(Math.random() * (previous === undefined ? texts.length : texts.length - 1));
+        if (previous !== undefined && next >= previous) next++;
+        lastObjectDescription.set(obj, next);
+        return texts[next];
+    }
+
     function openObjectInspection(obj) {
         gameState = 'dialogue'; selectedOptionIndex = 0;
         setRoomBackground('');
@@ -3578,12 +4578,13 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         panel.replaceChildren(); panel.style.display = 'block';
         const image = document.createElement('img');
         image.alt = obj.name;
-        const caption = document.createElement('p'); caption.textContent = obj.text;
-        panel.append(image, caption);
+        const caption = document.createElement('p'); caption.textContent = getObjectDescription(obj);
+        const frame = document.createElement('div'); frame.className = 'object-image-frame';
+        frame.append(image); panel.append(frame, caption);
         image.onerror = () => {
             // Optional detailed illustration; if absent, show the original office object from the map.
             if (!panel.contains(image)) return;
-            if (!bgImage.naturalWidth || !bgImage.naturalHeight) { image.remove(); return; }
+            if (!bgImage.naturalWidth || !bgImage.naturalHeight) { frame.remove(); return; }
             const w = Math.max(28, (obj.xMax - obj.xMin) + 10);
             const ht = 68;
             const x = Math.max(0, Math.min(BG_WIDTH - w, obj.x - w / 2));
@@ -3592,6 +4593,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             const c = crop.getContext('2d'); c.imageSmoothingEnabled = false;
             c.drawImage(bgImage, x * bgImage.naturalWidth / BG_WIDTH, y * bgImage.naturalHeight / BG_HEIGHT,
                 w * bgImage.naturalWidth / BG_WIDTH, ht * bgImage.naturalHeight / BG_HEIGHT, 0, 0, crop.width, crop.height);
+            frame.style.width = `min(600px, 100%, 68vh, ${34 * w / ht}vh)`;
             image.replaceWith(crop);
         };
         image.src = obj.img;
@@ -3842,7 +4844,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 onComplete: () => {
                     storyState.phase = '15';
                     setStageProgress(15, 74);
-                    showNotify("Груз прошёл таможню! Получить ПО — IT отдел!", "#4caf50", true);
+                    showNotify("Груз прошёл таможню! Получить ПО — IT-отдел!", "#4caf50", true);
                 }
             };
         }
@@ -3872,9 +4874,10 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                     dialogue: STORY_DIALOGUES.stage_17_tanya,
                     onComplete: () => {
                         if (!storyState.hasPassport) {
+                            const before = marginProgress;
                             marginProgress = Math.max(0, marginProgress - 15);
                             SoundManager.playSFX('stat_bad');
-                            showNotify("⚠️ Вы забыли Паспорт изделия! Клиент удержал -15% маржи при приемке!", "#ff4444");
+                            showNotify(`⚠️ Вы забыли Паспорт изделия! Изменение маржи: ${formatStatNumber(marginProgress - before)}% (штраф 15%).`, "#ff4444");
                         }
                         storyState.phase = '18_wait';
                         storyState.pendingCall = 'call_18';
@@ -3911,11 +4914,13 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         const count = Object.values(storyState.techCollected).filter(Boolean).length;
         setStageProgress(3, 14 + count * 1.5);
         if (count >= 5) {
-            marginProgress = Math.min(100, marginProgress + 20);
+            const before = marginProgress;
+            marginProgress = Math.min(100, marginProgress + 10);
+            const actual = marginProgress - before;
             SoundManager.playSFX('stat_good');
             storyState.phase = '4';
             setStageProgress(4, 22);
-            showNotify("Все 5 тех. решений собраны! (+20% Маржа x2) Новое задание: рассчитать себестоимость и ТКП!", "#4caf50", true);
+            showNotify(`Все 5 тех. решений собраны! ${actual ? `(+${formatStatNumber(actual)}% маржи) ` : "(маржа уже 100%) "}Новое задание: рассчитать себестоимость и ТКП!`, "#4caf50", true);
         } else {
             showNotify(`Тех. решение получено (${count}/5)!`, "#4caf50");
         }
@@ -4062,7 +5067,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         npc.exitSpeech={text:line[1],pauseMs:chat.remaining,fadeMs:EXIT_SPEECH_FADE_MS,ambient:true};
     }
     function updateAmbientChat(ms) {
-        if(!tutorialCompleted) return;
+        if(!corridorWorldActive()) return;
         if(ambientChat) {
             if(ambientChat.people.some(n=>!['walk','idle'].includes(n.state)) || ambientChat.people.every(n=>Math.abs(n.x-player.x)>145)) {stopAmbientChat();return;}
             ambientChat.remaining-=ms;
@@ -4083,6 +5088,8 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     }
 
     function update(frameTime = performance.now()) {
+        const activeElapsed = updateRunClock(frameTime);
+        updateRookieHint(activeElapsed);
         const elapsedMs = lastSpeechFrameTime === null ? 0
             : Math.max(0, Math.min(100, frameTime - lastSpeechFrameTime));
         lastSpeechFrameTime = frameTime;
@@ -4093,7 +5100,14 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             const steps = fixedStepCount(worldClock, frameTime);
             for (let i = 0; i < steps && gameState === 'world'; i++) updateWorld(GAME_STEP_MS);
         } else if (gameState === 'cutscene_boris_escape') updateBorisEscape(elapsedMs);
-        else if (gameState === 'dialogue') updateDialogue();
+        else if (gameState === 'dialogue') {
+            // During the final HR slides the world is alive, but the player stays in the briefing.
+            if (!tutorialCompleted && corridorWorldActive()) {
+                const steps = fixedStepCount(worldClock, frameTime);
+                for (let i=0; i<steps; i++) updateCorridorNpcs(GAME_STEP_MS);
+            }
+            updateDialogue();
+        }
     }
 
     function updateWorld(elapsedMs = 0) {
@@ -4126,8 +5140,34 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         contextStillMs = isMoving || keys['ArrowLeft'] || keys['KeyA'] || keys['ArrowRight'] || keys['KeyD'] ? 0 : Math.min(300,contextStillMs+elapsedMs);
         updateAmbientChat(elapsedMs);
 
+        updateCorridorNpcs(elapsedMs);
+
+        let targetCameraX=cameraX;
+        if (player.x > cameraX + deadZoneHalfWidth) targetCameraX = player.x - deadZoneHalfWidth;
+        else if (player.x < cameraX - deadZoneHalfWidth) targetCameraX = player.x + deadZoneHalfWidth;
+        cameraX = clampWorldCamera(cameraX + (targetCameraX-cameraX)*0.20);
+
+        if (keys['ArrowUp'] || keys['KeyW']) {
+            const topRoom = rooms.find(r => r.side === 'top' && isPlayerAtRoom(r));
+            if (topRoom) {
+                tryEnterRoom(topRoom);
+                keys['ArrowUp'] = false;
+                keys['KeyW'] = false;
+            }
+        }
+        if (gameState==='world' && (keys['ArrowDown'] || keys['KeyS'])) {
+            const botRoom = rooms.find(r => r.side === 'bottom' && isPlayerAtRoom(r));
+            if (botRoom) {
+                tryEnterRoom(botRoom);
+                keys['ArrowDown'] = false;
+                keys['KeyS'] = false;
+            }
+        }
+    }
+
+    function updateCorridorNpcs(elapsedMs) {
         npcs.forEach(npc => {
-            if(!tutorialCompleted) {
+            if(!corridorWorldActive()) {
                 // Freeze in the idle pose on the actual corridor floor, not on initial wall coordinates.
                 if (npc.state !== 'hidden' && npc.state !== 'escaped') {
                     npc.y = getCorridorY(npc.x, npc.type);
@@ -4215,28 +5255,6 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 }
             }
         });
-
-        let targetCameraX=cameraX;
-        if (player.x > cameraX + deadZoneHalfWidth) targetCameraX = player.x - deadZoneHalfWidth;
-        else if (player.x < cameraX - deadZoneHalfWidth) targetCameraX = player.x + deadZoneHalfWidth;
-        cameraX = clampWorldCamera(cameraX + (targetCameraX-cameraX)*0.20);
-
-        if (keys['ArrowUp'] || keys['KeyW']) {
-            const topRoom = rooms.find(r => r.side === 'top' && isPlayerAtRoom(r));
-            if (topRoom) {
-                tryEnterRoom(topRoom);
-                keys['ArrowUp'] = false;
-                keys['KeyW'] = false;
-            }
-        }
-        if (gameState==='world' && (keys['ArrowDown'] || keys['KeyS'])) {
-            const botRoom = rooms.find(r => r.side === 'bottom' && isPlayerAtRoom(r));
-            if (botRoom) {
-                tryEnterRoom(botRoom);
-                keys['ArrowDown'] = false;
-                keys['KeyS'] = false;
-            }
-        }
     }
 
     // ========================================================================
@@ -4373,6 +5391,89 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     // НЕСЮЖЕТНЫЕ ДИАЛОГИ: сценарная база SIDE_DIALOGUES из согласованного DOCX.
     // Отдельный ID завершённой сцены хранится в visitedRespect и исключается из выбора.
     // ========================================================================
+    // Fixed, balanced display order. Original option objects and their semantic indices stay intact.
+    const dialogueAnswerOrders = new WeakMap();
+    function registerDialogueAnswerOrder(options, order) {
+        if (Array.isArray(options) && options.length === order.length &&
+            new Set(order).size === options.length && order.every(i => Number.isInteger(i) && i >= 0 && i < options.length)) {
+            dialogueAnswerOrders.set(options, order);
+        }
+    }
+    if (typeof STORY_DIALOGUES !== "undefined") {
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_1?.steps?.[3]?.a, [1, 0, 2]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_2?.steps?.[3]?.a, [1, 0, 2]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_3_lab?.steps?.[2]?.a, [2, 1, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_3_geology?.steps?.[1]?.a, [2, 1, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_3_projects?.steps?.[2]?.a, [2, 1, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_3_pal?.steps?.[1]?.a, [1, 2, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_5_eaeu?.steps?.[1]?.a, [1, 0, 2]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_5_eaeu?.steps?.[4]?.a, [2, 0, 1]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_5_eaeu?.steps?.[5]?.a, [2, 0, 1]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_5_ved?.steps?.[3]?.a, [1, 2, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_5_ts?.steps?.[3]?.a, [1, 2, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_5_sales_dir?.steps?.[2]?.a, [1, 0, 2]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_5_fin_dir?.steps?.[1]?.a, [0, 2, 1]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_6_office_manager?.steps?.[1]?.a, [1, 0, 2]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.call_7?.steps?.[2]?.a, [1, 2, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_8_legal?.steps?.[2]?.a, [2, 0, 1]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_10_ekaterina?.steps?.[0]?.a, [1, 2, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_10_ekaterina?.steps?.[2]?.a, [1, 0, 2]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_12_accounting?.steps?.[2]?.a, [2, 0, 1]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_13_procurement?.steps?.[0]?.a, [0, 2, 1]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_14_ved?.steps?.[1]?.a, [1, 2, 0]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_17_tanya?.steps?.[2]?.a, [2, 0, 1, 3]);
+        registerDialogueAnswerOrder(STORY_DIALOGUES.stage_11_courier?.steps?.[0]?.a, [1, 0]);
+    }
+    if (typeof SIDE_DIALOGUES !== "undefined") {
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.kitchen_fridge?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.kitchen_microwave?.options, [1, 2, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.kitchen_duty?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.ilya_yogurt?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.tanya_expenses?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.alesya_ttn?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.vera_beer?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.vera_courier?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.ceo_beer?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.ceo_meeting?.options, [1, 0, 2]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.petrovich_rubik?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.sales_probability?.options, [1, 0, 2]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.ekaterina_unicorn?.options, [1, 2, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.anna_logistics?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.darya_gold?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.stepan_discount?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.tolya_revision?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.roman_plate?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.server_door?.options, [1, 2, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.sasha_pots?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.misha_trip?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.misha_service?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.masha_ready?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.igor_protocol?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.igor_liability?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.vasya_list?.options, [1, 2, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.kristina_table?.options, [1, 2, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.kristina_spectrometer?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.ilya_tropicana?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.hr_jar?.options, [1, 0, 2]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.hr_survey?.options, [1, 2, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.vladimir_english?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.konstantin_winter?.options, [1, 0, 2]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.mikhail_shipment?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.belov_cargo?.options, [1, 2, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.ilya_supplier?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.nastya_excel?.options, [1, 0, 2]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.nastya_photo?.options, [2, 1, 0]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.boris_bitrix?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.boris_printer?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.old_man_lunch?.options, [0, 2, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.artem_coats?.options, [2, 0, 1]);
+        registerDialogueAnswerOrder(SIDE_DIALOGUES.ilya_coffee?.options, [2, 1, 0]);
+    }
+    function orderedDialogueOptions(original, visible) {
+        const order = dialogueAnswerOrders.get(original);
+        return order ? order.map(i => original[i]).filter(opt => visible.includes(opt)) : visible;
+    }
+
     function sideSceneAvailable(scene) {
         return !!scene && (!scene.minStage || storyState.maxStageNum >= scene.minStage) &&
             (!scene.requiresFlag || storyState[scene.requiresFlag] === true);
@@ -4500,7 +5601,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         } else qText.innerText = scene.q;
         prompt.innerText = 'Выберите ответ:';
         const options = scene.options.filter(o => !o.requiresFlag || storyState[o.requiresFlag] === true);
-        const effective = o => first ? {respect: o.respect, item: o.item && !PLAYER_INVENTORY.items.includes(o.item) ? o.item : null,
+        const effective = o => first ? {respect: sideRespectReward(o.respect), item: o.item && !PLAYER_INVENTORY.items.includes(o.item) ? o.item : null,
             clue: o.clue && !PLAYER_INVENTORY.clues.includes(o.clue) ? o.clue : null} : {respect:0};
         function showResult(reaction) {
             setSpeakerUI(reaction, scene);
@@ -4514,12 +5615,12 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             });
             selectedOptionIndex = 0; highlightSelected();
         }
-        options.forEach(opt => {
+        orderedDialogueOptions(scene.options, options).forEach(opt => {
             let label = opt.text;
             if (storyState.oreoRevealedCurrentStep) {
                 const fx = effective(opt);
                 const details = [];
-                if (fx.respect) details.push(`${fx.respect > 0 ? '+' : ''}${fx.respect}% Респект`);
+                if (fx.respect) { const delta = Math.max(0, Math.min(100, respectProgress + fx.respect)) - respectProgress; if (delta) details.push(`${delta > 0 ? '+' : ''}${formatStatNumber(delta)}% Респект`); }
                 if (fx.item) details.push('+Предмет: ' + ITEMS_DATABASE[fx.item].name);
                 if (fx.clue) details.push('+Улика №' + CLUES_DATABASE[fx.clue].num);
                 label += ' 🍪 [' + (details.join(', ') || 'Без эффектов') + ']';
@@ -4591,10 +5692,15 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 SoundManager.playSFX('ui_select');
                 // The bottle remains in the collection; clue_9 disables its one-time effect.
                 setSpeakerUI({
-                    speaker: CORRIDOR_CLUE_9_EVENT.resultSpeaker !== undefined ? CORRIDOR_CLUE_9_EVENT.resultSpeaker : "Подслушанный разговор",
-                    avatar: CORRIDOR_CLUE_9_EVENT.resultAvatar !== undefined ? CORRIDOR_CLUE_9_EVENT.resultAvatar : ""
+                    speaker: room.speaker || room.name,
+                    avatar: room.avatar
                 });
-                document.getElementById('question-text').innerText = CORRIDOR_CLUE_9_EVENT.resultText;
+                const witnessLine = CORRIDOR_CLUE_9_EVENT.resultText;
+                document.getElementById('question-text').innerText = room.corridorNpcId === 'n2'
+                    ? witnessLine.replace('Голос не разобрал, но за углом были Борис, Илья и Настя.', 'Голос не разобрал. Мы там с Борисом и Настей рядом стояли.')
+                    : room.corridorNpcId === 'n3'
+                        ? witnessLine.replace('Голос не разобрал, но за углом были Борис, Илья и Настя.', 'Голос не разобрала. Мы там с Борисом и Ильёй рядом стояли.')
+                        : witnessLine;
                 document.getElementById('exit-btn').style.display = 'none';
                 container.innerHTML = '';
                 grantClue(CORRIDOR_CLUE_9_EVENT.clueId);
@@ -4602,7 +5708,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
 
                 const contBtn = document.createElement('button');
                 contBtn.className = 'btn';
-                contBtn.innerText = "Продолжить";
+                contBtn.innerText = CORRIDOR_CLUE_9_EVENT.playerReply || "Продолжить";
                 contBtn.onclick = () => {
                     SoundManager.playSFX('ui_select');
                     closeDialogue(true);
@@ -4618,14 +5724,14 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         if (isWc4 && PLAYER_INVENTORY.items.includes('plate_poop') && !storyState.poopPlateUsedInWc4) {
             const poopBtn = document.createElement('button');
             poopBtn.className = 'btn item-special-btn';
-            poopBtn.innerText = "🧻 Повесить табличку «Я люблю какать» на дверь (+1 ❤️ жизнь)";
+            poopBtn.innerText = "🧻 Поставить табличку «Я люблю какать» на зеркало (+1 ❤️ жизнь)";
             poopBtn.onclick = () => {
                 storyState.poopPlateUsedInWc4 = true;
                 adjustStats({ life: 1 });
                 saveGameCheckpoint(true);
                 showNotify("👑 Королевский перерыв в дальней уборной! Получена +1 ❤️ жизнь!", "#4caf50");
                 setSpeakerUI({speaker: "Мысли", avatar: null});
-                document.getElementById('question-text').innerText = "Вы повесили табличку «Я люблю какать» на ручку двери и устроили королевский перерыв в тишине. Нервы полностью восстановлены (+1 ❤️ жизнь)!";
+                document.getElementById('question-text').innerText = "Вы поставили табличку «Я люблю какать» на зеркало и устроили королевский перерыв в тишине. Нервы полностью восстановлены (+1 ❤️ жизнь)!";
                 poopBtn.remove();
                 selectedOptionIndex = 0;
                 highlightSelected();
@@ -4759,31 +5865,78 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         const sy = row * 385;
 
         if (borisUnmaskSheet.complete && borisUnmaskSheet.naturalWidth > 0) {
-            uCtx.drawImage(borisUnmaskSheet, sx, sy, 220, 385, 0, 0, 220, 385);
+            // A few first-row frames contain a stray scanline from the next row.
+            // Skip that row without stretching the image or shifting the character.
+            const frameHeight = row === 0 ? 384 : 385;
+            uCtx.drawImage(borisUnmaskSheet, sx, sy, 220, frameHeight, 0, 0, 220, frameHeight);
         } else {
             borisUnmaskSheet.onload = () => drawBorisUnmaskFrame(clampedFrame);
         }
     }
 
+    const UNMASK_PULL_LABEL = '🖐️ ТЯНУТЬ МАСКУ! [ЖМИ ПРОБЕЛ / ENTER / ПКМ]';
+    const UNMASK_DONE_LABEL = 'ПРОДОЛЖИТЬ РАЗОБЛАЧЕНИЕ';
+    const UNMASK_REVEAL_TEXT = `Стэф: ${UNMASK_FRAME_SHOUTS[MAX_UNMASK_FRAME]}`;
+
     function fitUnmaskBox() {
         const layer = document.getElementById('unmask-layer');
         const box = document.getElementById('unmask-box');
-        const portrait = document.getElementById('unmask-canvas');
+        const stage = document.getElementById('unmask-stage');
+        const shout = document.getElementById('unmask-shout');
+        const action = document.getElementById('unmask-action-btn');
         if (layer.style.display !== 'flex' || !box.offsetWidth) return;
-        // Measure the original layout, including the portrait that protrudes above the box.
+
         box.style.setProperty('--unmask-scale', '1');
+        box.style.setProperty('--unmask-shift', '0px');
+        // Reserve the largest natural height of every possible shout and both
+        // button labels, so text wrapping cannot move the portrait or controls.
+        const originalShout = shout.textContent;
+        const originalAction = action.textContent;
+        shout.style.minHeight = '';
+        action.style.minHeight = '';
+        let shoutHeight = 0;
+        for (const text of [...UNMASK_FRAME_SHOUTS, UNMASK_REVEAL_TEXT]) {
+            shout.textContent = text;
+            shoutHeight = Math.max(shoutHeight, shout.offsetHeight);
+        }
+        shout.textContent = originalShout;
+        shout.style.minHeight = `${shoutHeight}px`;
+        let actionHeight = 0;
+        for (const text of [UNMASK_PULL_LABEL, UNMASK_DONE_LABEL]) {
+            action.textContent = text;
+            actionHeight = Math.max(actionHeight, action.offsetHeight);
+        }
+        action.textContent = originalAction;
+        action.style.minHeight = `${actionHeight}px`;
+
         const bounds = layer.getBoundingClientRect();
         const b = box.getBoundingClientRect();
-        const p = portrait.getBoundingClientRect();
         const cx = (b.left + b.right) / 2;
         const cy = (b.top + b.bottom) / 2;
         const pad = 8;
-        const scale = Math.min(1.12,
-            (cx - bounds.left - pad) / Math.max(1, cx - Math.min(b.left, p.left)),
-            (bounds.right - cx - pad) / Math.max(1, Math.max(b.right, p.right) - cx),
-            (cy - bounds.top - pad) / Math.max(1, cy - Math.min(b.top, p.top)),
-            (bounds.bottom - cy - pad) / Math.max(1, Math.max(b.bottom, p.bottom) - cy));
-        box.style.setProperty('--unmask-scale', String(Math.max(0.1, scale)));
+        // Keep the panel at approximately its v4 scale. The old 490px portrait
+        // on a 310px stage is a sizing reference, not a crop boundary anymore.
+        const legacyTop = stage.getBoundingClientRect().top + 310 - 490;
+        const maxScale = Math.max(1.12, 1.12 * bounds.height / 1440);
+        const scale = Math.max(0.1, Math.min(maxScale,
+            (cx - bounds.left - pad) / Math.max(1, cx - b.left),
+            (bounds.right - cx - pad) / Math.max(1, b.right - cx),
+            (cy - bounds.top - pad) / Math.max(1, cy - Math.min(b.top, legacyTop)),
+            (bounds.bottom - cy - pad) / Math.max(1, b.bottom - cy)));
+        box.style.setProperty('--unmask-scale', String(scale));
+
+        // Grow the portrait proportionally, anchored at the bottom of the
+        // stage. The top of the fully stretched mask extends beyond the screen.
+        // On very narrow/tall screens, shift the panel up before limiting width.
+        const bleed = 4;
+        const maxPortraitHeight = Math.max(1, bounds.width - 2 * pad) * 385 / 220;
+        const stageBottom = stage.getBoundingClientRect().bottom;
+        const neededHeight = stageBottom - bounds.top + bleed;
+        const shift = Math.min(Math.max(0, neededHeight - maxPortraitHeight),
+            Math.max(0, box.getBoundingClientRect().top - bounds.top - pad));
+        box.style.setProperty('--unmask-shift', `${-shift}px`);
+        const portraitHeight = Math.min(neededHeight - shift, maxPortraitHeight) / scale;
+        box.style.setProperty('--unmask-portrait-height', `${portraitHeight}px`);
     }
 
     function updateUnmaskProgressUI(frameIdx) {
@@ -4795,7 +5948,6 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         if (barFill) barFill.style.width = `${pct}%`;
         if (barLabel) barLabel.innerText = `СНЯТЬ МАСКУ: ${pct}% (${frameIdx} / ${MAX_UNMASK_FRAME})`;
         if (shoutEl) shoutEl.innerText = UNMASK_FRAME_SHOUTS[frameIdx] || UNMASK_FRAME_SHOUTS[0];
-        fitUnmaskBox();
     }
 
     function launchUnmaskQTE(onDoneCallback) {
@@ -4807,18 +5959,16 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         document.body.classList.add('unmask-active');
 
         const layer = document.getElementById('unmask-layer');
-        const nameBadge = document.getElementById('unmask-name-badge');
+        const shoutEl = document.getElementById('unmask-shout');
         const barFill = document.getElementById('unmask-bar-fill');
         const actionBtn = document.getElementById('unmask-action-btn');
 
-        nameBadge.innerText = 'Борис (Стажёр)';
-        nameBadge.style.background = '#fff';
-        nameBadge.style.color = '#000';
+        shoutEl.classList.remove('is-revealed');
 
         barFill.style.background = 'linear-gradient(90deg, #ff9800, #f44336)';
 
         actionBtn.className = '';
-        actionBtn.innerText = '🖐️ ТЯНУТЬ МАСКУ! [ЖМИ ПРОБЕЛ / ENTER / ПКМ]';
+        actionBtn.innerText = UNMASK_PULL_LABEL;
 
         layer.style.display = 'flex';
 
@@ -4833,6 +5983,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         };
 
         updateUnmaskProgressUI(0);
+        fitUnmaskBox();
         drawBorisUnmaskFrame(0);
 
         // Таймер обратного натяжения маски, если игрок перестает нажимать на пробел
@@ -4900,25 +6051,20 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         // 2-й звук: резкий щелчок резины в момент полного срыва маски!
         SoundManager.playSFX('mask_rip', 1.0);
 
-        const nameBadge = document.getElementById('unmask-name-badge');
         const shoutEl = document.getElementById('unmask-shout');
         const barFill = document.getElementById('unmask-bar-fill');
         const barLabel = document.getElementById('unmask-bar-label');
         const actionBtn = document.getElementById('unmask-action-btn');
 
-        nameBadge.innerText = 'Стюф';
-        nameBadge.style.background = '#ffeb3b';
-        nameBadge.style.color = '#b71c1c';
-
-        shoutEl.innerText = UNMASK_FRAME_SHOUTS[MAX_UNMASK_FRAME];
+        shoutEl.innerText = UNMASK_REVEAL_TEXT;
+        shoutEl.classList.add('is-revealed');
 
         barFill.style.width = '100%';
         barFill.style.background = '#4caf50';
         barLabel.innerText = `МАСКА СОРВАНА! (${MAX_UNMASK_FRAME} / ${MAX_UNMASK_FRAME})`;
 
         actionBtn.className = 'btn-done';
-        actionBtn.innerText = 'ПРОДОЛЖИТЬ РАЗОБЛАЧЕНИЕ';
-        fitUnmaskBox();
+        actionBtn.innerText = UNMASK_DONE_LABEL;
     }
 
     function handleUnmaskKey(code) {
@@ -4996,7 +6142,11 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             return;
         }
         setSpeakerUI(step, roomObj);
-        document.getElementById('question-text').innerText = step.q;
+        const incompleteCost = dialogueObj === STORY_DIALOGUES.stage_5_sales_dir && stepIndex === 1 &&
+            (!storyState.costDone.procurement || !storyState.costDone.logistics || !storyState.costDone.ts);
+        document.getElementById('question-text').innerText = incompleteCost
+            ? 'Та-а-ак… Основные цифры вижу. Но часть расходов придётся уточнять уже по ходу проекта. Слушай, ты почти с золотой ложкой родился — осталось определить, откуда она торчать будет.'
+            : step.q;
 
         if (step.autoClue) grantClue(step.autoClue);
 
@@ -5040,10 +6190,21 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             }
         }
 
-        visibleChoices.forEach(opt => {
+        orderedDialogueOptions(step.a, visibleChoices).forEach(opt => {
             const btn = document.createElement('button');
             btn.className = 'btn' + (opt.requiresItem ? ' item-special-btn' : '');
             let label = opt.text;
+            // Wording follows the clues actually known to the player. Effects stay on the original option.
+            if (isFirstZhukovCall && stepIndex === 2 && opt === step.a[1] && !PLAYER_INVENTORY.clues.includes('clue_1')) {
+                label = 'Сравните не только цену, но и технические характеристики. Мы подбирали оборудование специально для вашей сверхтвёрдой руды. Экономить на надёжности рискованно.';
+            }
+            if (dialogueObj === STORY_DIALOGUES.stage_10_ekaterina && stepIndex === 2 && opt === step.a[1]) {
+                const hasBuy = PLAYER_INVENTORY.clues.includes('clue_1');
+                const hasRoute = PLAYER_INVENTORY.clues.includes('clue_2');
+                if (hasBuy && !hasRoute) label = 'Да. Закупки заметили подозрительный запрос на наш комплекс.';
+                else if (!hasBuy && hasRoute) label = 'Да. Маша рассказала, что кто-то запрашивал транспорт на наш секретный адрес.';
+                else if (!hasBuy && !hasRoute) label = 'В смету добавили левую комиссию, а теперь подменили договор. Кто-то явно действует изнутри.';
+            }
 
             if (isFirstZhukovCall && PLAYER_INVENTORY.items.includes('tz_doc') && opt.respect > 0) {
                 label += " 📄 [Подсказка из ТЗ: даст +Респект]";
@@ -5087,10 +6248,12 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                     if (!storyState.costDone.logistics) missed++;
                     if (!storyState.costDone.ts) missed++;
                     if (missed > 0) {
-                        const penalty = -20 * missed;
+                        const penalty = -15 * missed;
+                        const before = marginProgress;
                         marginProgress = Math.max(0, marginProgress + penalty);
+                        const actual = marginProgress - before;
                         SoundManager.playSFX('stat_bad');
-                        showNotify(`⚠️ Скрытый штраф за пропуск ${missed} отд. себестоимости: ${penalty}% Маржи!`, "#ff4444");
+                        showNotify(`⚠️ Скрытый штраф за пропуск ${missed} отд. себестоимости: ${formatStatNumber(actual)}% маржи!${actual !== penalty ? ` (расчётный штраф ${penalty}%)` : ""}`, "#ff4444");
                         updateHUD();
                     }
                 }
@@ -5125,7 +6288,25 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
                 } else if (!isLastStep) {
                     startStoryDialogue(dialogueObj, roomObj, parentHub, onComplete, autoEnterAfter, isSubRoom, stepIndex + 1);
                 } else if (dialogueObj.reaction) {
-                    showStoryReaction(resolvedReactionSpeaker, resolvedReactionAvatar, dialogueObj.reaction, onComplete, autoEnterAfter);
+                    let reaction = dialogueObj.reaction;
+                    // Select dialogue text only; the regular completion and reward flow is unchanged.
+                    if (isFirstZhukovCall && stepIndex === 2) {
+                        const line = opt === step.a[0]
+                            ? 'Хм… Вот это уже интереснее. По цене вы меня убедили.'
+                            : 'Хм… А вы зубастый профи. Против аргументов про безопасность не попрёшь.';
+                        reaction = [{...reaction[0], q: line}, ...reaction.slice(1)];
+                    } else if (dialogueObj === STORY_DIALOGUES.stage_15_it && stepIndex === 3) {
+                        const lines = [
+                            'Готово, доступ перекрыл. Но выяснить, кто за этим стоял, мы так и не успели.',
+                            'Ох и методы у тебя… Ладно, заблокировал ему доступ. С нашим архивом всё в порядке.',
+                            'Есть! Подключение из нашей корпоративной сети. Значит, искать нужно внутри офиса.'
+                        ];
+                        reaction = [{...reaction[0], q: lines[step.a.indexOf(opt)], btnText: 'Что дальше?'}, ...reaction.slice(1)];
+                    } else if (dialogueObj === STORY_DIALOGUES.stage_14_ved && opt.item === 'pink_damper') {
+                        reaction = reaction.map((line, i) => i === reaction.length - 1
+                            ? {...line, q: line.q + ' Кстати, держи сувенир от этой истории — специальный силиконовый демпфер!'} : line);
+                    }
+                    showStoryReaction(resolvedReactionSpeaker, resolvedReactionAvatar, reaction, onComplete, autoEnterAfter);
                 } else {
                     if (onComplete) onComplete();
                     if (autoEnterAfter && autoEnterAfter()) return;
@@ -5333,12 +6514,22 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             st.y = Math.min(floorY, st.y + distance);
             if (st.y >= floorY) st.phase = 'run';
         } else if (st.phase === 'run') {
-            st.x = Math.max(245, st.x - distance);
+            // Turn towards the entrance earlier, then cross the tiled aisle diagonally.
+            st.x = Math.max(272, st.x - distance);
             st.y = getCorridorY(st.x, 5);
-            if (st.x <= 245) st.phase = 'exit';
+            if (st.x <= 272) st.phase = 'exit';
         } else if (st.phase === 'exit') {
-            st.y = Math.min(213, st.y + distance);
-            if (st.y >= 213) {
+            const dx = 245 - st.x;
+            const dy = 213 - st.y;
+            const remaining = Math.hypot(dx, dy);
+            if (remaining > distance) {
+                st.x += dx * distance / remaining;
+                st.y += dy * distance / remaining;
+            } else {
+                st.x = 245;
+                st.y = 213;
+            }
+            if (st.x === 245 && st.y === 213) {
                 storyState.borisEscaped = true;
                 st.visible = false;
                 stopBorisEscapeSteps(st);
@@ -5407,7 +6598,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             investigationResult = id ? 'wrong' : 'neutral';
             if (!id) { showGuestThen(fin.neutralBranch); return; }
             const p = SUSPECTS_DATABASE[id];
-            const wrong = [{speaker:id === 'old_man' ? 'Академик Жуков' : p.name, avatar:p.avatar, q:cfg.wrongReactions[id]||cfg.wrongGeneric,
+            const wrong = [{speaker:p.name, avatar:p.avatar, q:cfg.wrongReactions[id]||cfg.wrongGeneric,
                 a:[{text:'Выслушать',correct:true}] }];
             if (id === 'old_man') {
                 runSteps(wrong,0,()=>showGuestThen([{...ceo,q:'Поздравляю. Ты только что обвинил представителя заказчика. Давай оставим расследование безопасникам.',a:[{text:'Понятно...',correct:true}]}].concat(fin.neutralBranch.slice(1))));
@@ -5528,7 +6719,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         const stormShaman = type === 'shaman' && storyState.pnrBranch === 'storm';
         document.getElementById('minigame-title').innerText = stormShaman ? '🥁 ШАМАНСКИЙ БУБЕН БАИРА: РАЗОГНАТЬ ПУРГУ' : cfg.title;
         const sizeIntro = type === 'container' ? `<b>Контейнер: ${storyState.eaeuContainer20 ? "20 футов (6×4). Максимум 6 фигур — все 9 не поместятся." : "30 футов (9×4). Можно уложить все 9 фигур."}</b><br>` : '';
-        document.getElementById('minigame-rules').innerHTML = sizeIntro + (stormShaman ? cfg.rules.replace('Победа: +10% респекта; неудача: −10% маржи.', 'Пурга: победа — +10% респекта и −30% маржи за ожидание; неудача — −40% маржи.') : cfg.rules) + (hasBonusItem ? `<br><br><b style="color:#2e7d32;">${cfg.bonusText}</b>` : '');
+        document.getElementById('minigame-rules').innerHTML = sizeIntro + (stormShaman ? cfg.rules.replace('Победа: +10% респекта; неудача: −10% маржи.', 'Пурга: победа — +10% респекта и −30% маржи за ожидание; неудача — −40% маржи.') : cfg.rules);
         document.getElementById('minigame-intro-panel').style.display = 'block';
         document.getElementById('container-controls-note').hidden = true;
         document.getElementById('minigame-result-panel').style.display = 'none';
@@ -6247,6 +7438,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         if (minigameAnimId) cancelAnimationFrame(minigameAnimId);
         minigameAnimId = null;
 
+        recordMinigameResult(activeMinigame, res);
         activeMinigame.phase = 'result';
         if (activeMinigame.type === 'container' || activeMinigame.type === 'shaman') SoundManager.stopBGM();
         activeMinigame.resultData = res;
@@ -6339,7 +7531,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
             case '11_12': return (storyState.courierResolved ? "" : "Встретить курьера — вход в офис. ") + "Выставить счёт клиенту — бухгалтерия";
             case '13': return "Оформить заказ — отдел закупок";
             case '14': return "Решить проблему на таможне — отдел ВЭД";
-            case '15': return "Получить программное обеспечение — IT отдел";
+            case '15': return "Получить программное обеспечение — IT-отдел";
             case '16_17': return (storyState.hasPassport ? "" : "Получить паспорт изделия — отдел технического сопровождения. ") + "Выписать УПД — бухгалтерия";
             case '18_wait': return `Дождаться подтверждения доставки — взаимодействия в офисе (${storyState.interactionsUntilCall})`;
             case '19': return "Организовать пусконаладочные работы — отдел технического сопровождения";
@@ -6349,6 +7541,37 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         }
     }
 
+    function getRookieHintProgressKey() {
+        return [storyState.phase, dealProgress, ...Object.values(storyState.techCollected), ...Object.values(storyState.costDone), storyState.courierResolved, storyState.hasPassport, storyState.interactionsUntilCall].join('|');
+    }
+    function updateRookieHint(elapsed = 0) {
+        const el = document.getElementById('rookie-story-hint');
+        if (!el || typeof ROOKIE_STORY_HINTS === 'undefined') return;
+        const key = getRookieHintProgressKey();
+        if (key !== rookieProgressKey) { rookieProgressKey = key; rookieIdleMs = 0; }
+        const enabled = gameMode === 'rookie' && tutorialCompleted && gameState === 'world' && !document.hidden;
+        if (enabled) rookieIdleMs += elapsed;
+        const hints = [];
+        if (enabled) {
+            const p = storyState.phase, H = ROOKIE_STORY_HINTS;
+            if (p === '3') hints.push(H.tech);
+            else if (p === '4' && !Object.values({a:storyState.costDone.procurement,b:storyState.costDone.logistics,c:storyState.costDone.ts}).every(Boolean)) hints.push(H.cost + (!storyState.costDone.eaeu ? ' ' + H.container : ''));
+            else if (p === '4' && !storyState.costDone.eaeu) hints.push(H.container);
+            else if (['7_wait','18_wait','20_wait'].includes(p)) hints.push(H.wait);
+            else if (p === '11_12' && !storyState.courierResolved) hints.push(H.courier);
+            else if (p === '11_12') hints.push(H.investigation);
+            else if (p === '15') hints.push(H.it);
+            else if (p === '16_17' && !storyState.hasPassport) hints.push(H.passport);
+            else if (p === '21') hints.push(H.finale);
+            else if (storyState.maxStageNum >= 11 && storyState.maxStageNum <= 13) hints.push(H.investigation);
+            if (lives === 1 && !storyState.burnoutUsed && !PLAYER_INVENTORY.items.includes('burnout_cert') && !visitedRespect['side:hr_cert']) hints.push(H.lowLife);
+            else if (rookieIdleMs >= 60000) hints.push(H.stalled + ' ' + getQuestObjectiveText());
+            else if ((storyState.maxStageNum >= 14 && PLAYER_INVENTORY.clues.length < 3) || (storyState.maxStageNum >= 18 && PLAYER_INVENTORY.clues.length < 5)) hints.push(H.fewClues);
+        }
+        const text = hints.join('\n');
+        if (lastRookieHint !== text || el.textContent !== text) { el.textContent = text; lastRookieHint = text; }
+        el.hidden = !text;
+    }
     function updateHUD() {
         let heartsHTML = "";
         const totalSlots = Math.max(3, lives);
@@ -6365,6 +7588,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
 
         const target = getQuestObjectiveText();
         document.getElementById('current-target').innerText = target;
+        updateRookieHint();
         document.getElementById('dossier-current-task').textContent = 'Текущее задание: ' + target + (storyState.maxStageNum >= 11 ? '\nПоймать крота — собрать и изучить улики.' : '');
 
         const moleEl = document.getElementById('mole-quest-info');
