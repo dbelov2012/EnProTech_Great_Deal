@@ -7779,6 +7779,35 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         fullscreenButton.title = label;
         resizeWorldCanvasForFullscreen();
     }
+    // Escape is reserved for in-game menus while browser keyboard lock is active.
+    // The browser keeps its own long-press Escape exit gesture.
+    let fullscreenKeyboardLockGeneration = 0;
+    async function syncFullscreenKeyboardLock() {
+        const generation = ++fullscreenKeyboardLockGeneration;
+        const keyboard = navigator.keyboard;
+        if (!document.fullscreenElement) {
+            if (typeof keyboard?.unlock === 'function') keyboard.unlock();
+            return;
+        }
+        if (typeof keyboard?.lock !== 'function') {
+            fullscreenButton.title = 'Выйти из полного экрана (браузер не поддерживает Keyboard Lock)';
+            return;
+        }
+        try {
+            await keyboard.lock(['Escape']);
+            // A permission prompt can outlive a fullscreen session.
+            if (!document.fullscreenElement) {
+                if (typeof keyboard.unlock === 'function') keyboard.unlock();
+                return;
+            }
+            if (generation !== fullscreenKeyboardLockGeneration) return;
+            fullscreenButton.title = 'Выйти из полного экрана (или удерживать Esc)';
+        } catch (error) {
+            if (generation !== fullscreenKeyboardLockGeneration || !document.fullscreenElement) return;
+            fullscreenButton.title = 'Выйти из полного экрана (перехват Esc недоступен)';
+            console.warn('Keyboard Lock unavailable:', error);
+        }
+    }
     async function toggleFullscreen() {
         fullscreenButton.blur(); // Enter/Space remain bound to the game, not this button.
         try {
@@ -7796,6 +7825,7 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     fullscreenButton.hidden = !document.fullscreenEnabled ||
         typeof document.documentElement.requestFullscreen !== 'function';
     document.addEventListener('fullscreenchange', syncFullscreenButton);
+    document.addEventListener('fullscreenchange', syncFullscreenKeyboardLock);
     window.addEventListener('resize', resizeWorldCanvasForFullscreen);
     window.addEventListener('resize', fitUnmaskBox);
     document.addEventListener('fullscreenchange', fitUnmaskBox);
