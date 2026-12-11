@@ -1393,6 +1393,23 @@
             .report-summary .report-row { font-size: 12px; }
             .report-summary .report-row strong { font-size: 18px; }
         }
+
+        /* The game uses Backspace instead of the browser's fullscreen exit key. */
+        .pause-key-notice {
+            margin: 0 0 14px; padding: 9px 10px;
+            border: 2px solid #a68b4c; background: #e8dfc7;
+            color: #393c34; font-size: 14px; line-height: 1.5;
+            text-align: center;
+        }
+        .pause-key-notice b { color: #76572b; }
+        .pause-key-notice span { font-size: 12px; }
+        .pause-key-notice kbd {
+            font: inherit; font-weight: bold;
+            border: 1px solid currentColor; padding: 1px 3px;
+        }
+        @media (max-width: 750px) {
+            .pause-key-notice { font-size: 12px; padding: 6px; }
+        }
     </style>
 </head>
 <body>
@@ -1423,6 +1440,7 @@
         <div id="menu-box">
             <h1>ИнПроТех: Сделка Века</h1>
             <p>Закрой поставку для секретного НИИ, удержи маржу, сохрани респект коллег и вычисли корпоративного крота!</p>
+            <div class="pause-key-notice"><kbd>BACKSPACE</kbd> — пауза и назад.<br><span>ESC — выход из полного экрана.</span></div>
                 <button id="continue-game-btn" onclick="continueGame()" hidden>ПРОДОЛЖИТЬ ИГРУ</button>
             <div id="save-summary" role="status" hidden></div>
             <button id="start-btn" onclick="startGame()">СТАРТ</button>
@@ -1432,7 +1450,7 @@
             <p>Сюжет и сложность одинаковы. Отличаются подсказки у дверей и по сюжету.</p>
             <button class="btn" onclick="confirmNewGameMode('employee')"><strong>СОТРУДНИК ИНПРОТЕХ</strong><small>Знаю офис. Ориентируюсь самостоятельно.</small></button>
             <button class="btn" onclick="confirmNewGameMode('rookie')"><strong>САЛАГА</strong><small>Первый день. Показывайте названия отделов, текущую цель у дверей и подсказки по сюжету.</small></button>
-            <button class="btn" onclick="cancelModeSelection()">← Назад [ESC]</button>
+            <button class="btn" onclick="cancelModeSelection()">← Назад [BACKSPACE]</button>
         </div>
         <div id="menu-footer">Produced by Belov with artificial intelligence support</div>
     </div>
@@ -1453,7 +1471,7 @@
             <h2>ОТЧЁТ СОТРУДНИКА ИНПРОТЕХ</h2>
             <div id="report-epilogue"></div>
             <div id="report-body"></div>
-            <button id="report-back-btn" onclick="closeEndReport()">← НАЗАД [ESC]</button>
+            <button id="report-back-btn" onclick="closeEndReport()">← НАЗАД [BACKSPACE]</button>
         </section>
     </div>
 
@@ -1477,7 +1495,7 @@
                     </div>
                     <button id="pause-mute-btn" class="pause-sub-btn" onclick="SoundManager.toggleMute()">🔊 Звук: ВКЛ [M]</button>
                 </div>
-                <button id="resume-btn" onclick="togglePause()">Вернуться в игру (ESC)</button>
+                <button id="resume-btn" onclick="togglePause()">Вернуться в игру (BACKSPACE)</button>
                 <button id="pause-mode-btn" class="btn" onclick="toggleGameMode()">Режим: Сотрудник ИнПроТех</button>
                 <button id="pause-skip-training" class="btn" onclick="skipTrainingFromPause()" hidden>Пропустить инструктаж</button>
                 <button id="pause-restart-btn" onclick="openRestartConfirm()">Играть заново</button>
@@ -1489,7 +1507,7 @@
                 <div id="pause-confirm-text">
                     Вы точно хотите начать заново?<br>Весь текущий прогресс сделки, предметы и собранные улики исчезнут!
                 </div>
-                <button id="confirm-continue-btn" onclick="closeRestartConfirm()">↩ Продолжить текущую сессию</button>
+                <button id="confirm-continue-btn" onclick="closeRestartConfirm()">↩ Продолжить текущую сессию [BACKSPACE]</button>
                 <button id="confirm-restart-btn" onclick="restartToMenu()">🔄 Да, начать заново</button>
             </div>
         </div>
@@ -1504,7 +1522,7 @@
             <div id="dossier-current-task" aria-live="polite"></div>
             <h3>Предметы (<span id="items-count">0</span>/10)</h3>
             <div class="slots-grid" id="items-grid"></div>
-            <div id="clue-guide-dossier" class="guide-note" hidden><span></span><button type="button" class="btn clue-skip-btn">Пропустить обучение [ESC]</button></div>
+            <div id="clue-guide-dossier" class="guide-note" hidden><span></span><button type="button" class="btn clue-skip-btn">Пропустить обучение [BACKSPACE]</button></div>
             <h3>Улики (<span id="clues-count">0</span>/10)</h3>
             <div class="slots-grid" id="clues-grid"></div>
             <div id="inventory-detail">
@@ -1519,7 +1537,7 @@
                 <div id="suspects-grid"></div>
             </section>
             </div>
-            <button class="btn exit-inv-btn" onclick="toggleInventory()">Закрыть досье (Tab)</button>
+            <button class="btn exit-inv-btn" onclick="toggleInventory()">Закрыть досье (TAB / BACKSPACE)</button>
         </div>
 
         <!-- МОДАЛКА УВЕЛИЧЕНИЯ ПРЕДМЕТА / УЛИКИ (200x200) -->
@@ -1533,14 +1551,14 @@
                 <div id="zoom-source">Источник</div>
                 <div id="zoom-status-badge">Статус</div>
                 <div id="zoom-desc">Подробное описание предмета или улики...</div>
-                <div id="clue-guide-zoom" class="guide-note" hidden><b>Саша (HR):</b> Посмотри, на кого может указывать улика. Выбери свою версию мышью или стрелками и ENTER. Если пока не уверен, отметь «Недостаточно информации». К этой версии всегда можно вернуться.<button type="button" class="btn clue-skip-btn">Пропустить обучение [ESC]</button></div>
+                <div id="clue-guide-zoom" class="guide-note" hidden><b>Саша (HR):</b> Посмотри, на кого может указывать улика. Выбери свою версию мышью или стрелками и ENTER. Если пока не уверен, отметь «Недостаточно информации». К этой версии всегда можно вернуться.<button type="button" class="btn clue-skip-btn">Пропустить обучение [BACKSPACE]</button></div>
                 <div id="clue-hypotheses" style="display:none">
                     <strong>На кого указывает эта улика?</strong>
                     <div id="hypothesis-note">Это только твоя версия. Выбор можно изменить.</div>
                     <div id="hypothesis-list"></div>
                     <button id="show-other-suspects" class="btn" type="button" onclick="toggleOtherSuspects()">Другие сотрудники</button>
                 </div>
-                <button id="zoom-close-btn" class="btn" onclick="closeInventoryZoom()">← Назад к досье [ESC]</button>
+                <button id="zoom-close-btn" class="btn" onclick="closeInventoryZoom()">← Назад к досье [BACKSPACE]</button>
             </div>
         </div>
     </div>
@@ -1596,7 +1614,7 @@
     <!-- ВЕРХНИЙ HUD -->
     <div id="top-hud">
         <div class="top-icons">
-            <img id="pause-btn" src="icons/pause.png" alt="Пауза" onclick="togglePause()">
+            <img id="pause-btn" src="icons/pause.png" alt="Пауза" title="Пауза [BACKSPACE]" onclick="togglePause()">
             <img id="inventory-btn" src="icons/invent.png" alt="Досье" title="Досье [TAB]" onclick="toggleInventory()">
             <button id="mute-btn" onclick="SoundManager.toggleMute()" title="Звук (M)">🔊</button>
         </div>
@@ -1669,7 +1687,7 @@
                     <div class="clue-hr-image-wrap"><img id="clue-hr-image" alt="Найденная улика" hidden><span id="clue-hr-fallback" aria-hidden="true">🔍</span></div>
                     <div><div class="clue-hr-preview-label">ИНСТРУКТАЖ</div><p>Нажми <b>TAB</b>, чтобы открыть досье и изучить найденную улику.</p></div>
                 </div>
-                <button type="button" id="clue-hr-skip" class="btn clue-skip-btn">Пропустить обучение [ESC]</button>
+                <button type="button" id="clue-hr-skip" class="btn clue-skip-btn">Пропустить обучение [BACKSPACE]</button>
             </div>
         </div>
     </div></div>
@@ -2622,10 +2640,13 @@ playSFX(key, volScale = 1.0, onEnded = null, playbackRate = 1.0) {
     // ОБРАБОТКА КЛАВИАТУРЫ (СТРЕЛКИ + WASD + ПАУЗА + СРЫВ МАСКИ)
     // ========================================================================
     window.addEventListener('keydown', e => {
+        // Escape is exclusively reserved for the browser (including fullscreen exit).
+        if (e.code === 'Escape') return;
         keys[e.code] = true;
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'NumpadEnter', 'Tab', 'Escape'].includes(e.code)) {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'NumpadEnter', 'Tab', 'Backspace'].includes(e.code)) {
             e.preventDefault(); 
         }
+        if (e.code === 'Backspace' && e.repeat) return;
 
         if (gameState === 'splash') {
             if (!e.repeat) dismissSplash();
@@ -2642,7 +2663,7 @@ else if (gameState === 'end') {
             return;
         }
 
-        if (gameState === 'inventory' && clueGuideInProgress() && e.code === 'Escape' && !e.repeat) {
+        if (gameState === 'inventory' && clueGuideInProgress() && e.code === 'Backspace' && !e.repeat) {
             finishClueGuide();
             return;
         }
@@ -2654,7 +2675,7 @@ else if (gameState === 'end') {
             if (invZoomOpen) closeInventoryZoom();
             toggleInventory();
         }
-        else if (e.code === 'Escape' && !e.repeat) {
+        else if (e.code === 'Backspace' && !e.repeat) {
             if (gameState === 'inventory') {
                 if (invZoomOpen) closeInventoryZoom();
                 else toggleInventory();
@@ -3407,7 +3428,7 @@ else if (gameState === 'end') {
         showAllSuspects = false;
         document.getElementById('inventory-zoom-box').classList.toggle('clue-mode', isClue);
         document.getElementById('clue-hypotheses').style.display = isClue ? 'block' : 'none';
-        document.getElementById('zoom-close-btn').textContent = isClue ? '← Назад к досье [ESC]' : '← Назад к досье [ENTER / ESC]';
+        document.getElementById('zoom-close-btn').textContent = isClue ? '← Назад к досье [BACKSPACE]' : '← Назад к досье [ENTER / BACKSPACE]';
         if (isClue) renderHypotheses();
 
         const zoomImg = document.getElementById('zoom-img');
@@ -3795,7 +3816,7 @@ else if (gameState === 'end') {
     function handleModeSelectionKey(code, repeat) {
         if (repeat) return;
         if (code === 'KeyM') { SoundManager.toggleMute(); return; }
-        if (code === 'Escape') cancelModeSelection();
+        if (code === 'Backspace') cancelModeSelection();
         else if (['ArrowUp','KeyW','ArrowLeft','KeyA','ArrowDown','KeyS','ArrowRight','KeyD'].includes(code)) {
             const delta = ['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(code) ? -1 : 1;
             modeSelectedIndex = (modeSelectedIndex + delta + modeButtons().length) % modeButtons().length;
@@ -3909,7 +3930,7 @@ else if (gameState === 'end') {
     }
     function handleClueGuideKey(code, repeat) {
         if(repeat) return;
-        if(code==='Escape') { finishClueGuide(); return; }
+        if(code==='Backspace') { finishClueGuide(); return; }
         if(clueGuideStep==='pending') {
             if(['ArrowUp','ArrowDown','KeyW','KeyS'].includes(code)) {
                 clueGuideChoiceIndex=1-clueGuideChoiceIndex; highlightClueGuideChoice(); SoundManager.playSFX('ui_move',0.7);
@@ -4111,7 +4132,7 @@ let endSelectedIndex = 0;
 
     function handleEndScreenKey(code, isRepeat) {
         if (endReportOpen) {
-            if (!isRepeat && ['Escape','Enter','NumpadEnter','Space'].includes(code)) closeEndReport();
+            if (!isRepeat && ['Backspace','Enter','NumpadEnter','Space'].includes(code)) closeEndReport();
             else if (['ArrowDown','KeyS','ArrowUp','KeyW','PageDown','PageUp'].includes(code)) {
                 document.getElementById('end-report').scrollBy(0, ['ArrowDown','KeyS','PageDown'].includes(code) ? 80 : -80);
             }
@@ -7778,37 +7799,8 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
         fullscreenButton.setAttribute('aria-pressed', String(active));
         const label = active ? 'Выйти из полного экрана' : 'Полный экран';
         document.getElementById('fullscreen-label').textContent = label;
-        fullscreenButton.title = label;
+        fullscreenButton.title = active ? 'Выйти из полного экрана [ESC]' : 'Полный экран (выход — ESC)';
         resizeWorldCanvasForFullscreen();
-    }
-    // Escape is reserved for in-game menus while browser keyboard lock is active.
-    // The browser keeps its own long-press Escape exit gesture.
-    let fullscreenKeyboardLockGeneration = 0;
-    async function syncFullscreenKeyboardLock() {
-        const generation = ++fullscreenKeyboardLockGeneration;
-        const keyboard = navigator.keyboard;
-        if (!document.fullscreenElement) {
-            if (typeof keyboard?.unlock === 'function') keyboard.unlock();
-            return;
-        }
-        if (typeof keyboard?.lock !== 'function') {
-            fullscreenButton.title = 'Выйти из полного экрана (браузер не поддерживает Keyboard Lock)';
-            return;
-        }
-        try {
-            await keyboard.lock(['Escape']);
-            // A permission prompt can outlive a fullscreen session.
-            if (!document.fullscreenElement) {
-                if (typeof keyboard.unlock === 'function') keyboard.unlock();
-                return;
-            }
-            if (generation !== fullscreenKeyboardLockGeneration) return;
-            fullscreenButton.title = 'Выйти из полного экрана (или удерживать Esc)';
-        } catch (error) {
-            if (generation !== fullscreenKeyboardLockGeneration || !document.fullscreenElement) return;
-            fullscreenButton.title = 'Выйти из полного экрана (перехват Esc недоступен)';
-            console.warn('Keyboard Lock unavailable:', error);
-        }
     }
     async function toggleFullscreen() {
         fullscreenButton.blur(); // Enter/Space remain bound to the game, not this button.
@@ -7827,7 +7819,6 @@ endSelectedIndex = 1; // По умолчанию выделена кнопка "
     fullscreenButton.hidden = !document.fullscreenEnabled ||
         typeof document.documentElement.requestFullscreen !== 'function';
     document.addEventListener('fullscreenchange', syncFullscreenButton);
-    document.addEventListener('fullscreenchange', syncFullscreenKeyboardLock);
     window.addEventListener('resize', resizeWorldCanvasForFullscreen);
     window.addEventListener('resize', fitUnmaskBox);
     document.addEventListener('fullscreenchange', fitUnmaskBox);
